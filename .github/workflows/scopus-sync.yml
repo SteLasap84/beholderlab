@@ -32,8 +32,10 @@ jobs:
         run: pip install requests
 
       - name: Validate Scopus API key is present
+        env:
+          SCOPUS_API_KEY: ${{ secrets.SCOPUS_API_KEY }}
         run: |
-          if [ -z "${{ secrets.SCOPUS_API_KEY }}" ]; then
+          if [ -z "$SCOPUS_API_KEY" ]; then
             echo "ERROR: Repository secret SCOPUS_API_KEY is not set." >&2
             echo "Please add the secret under Settings → Secrets and variables → Actions."
             exit 1

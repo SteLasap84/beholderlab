@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "test:privacy": "playwright test --config=.github/playwright.config.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

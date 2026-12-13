@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.google.com; frame-src https://www.google.com https://*.google.com; upgrade-insecure-requests">
   <title>Publications • Beholder Lab</title>
   <meta name="description" content="Beholder Lab — Cognitive neuroscience of belief, attention, and decision-making.">
   <meta property="og:title" content="Publications • Beholder Lab">
@@ -16,19 +18,6 @@
   <meta name="twitter:image" content="https://beholderlab.it/assets/beholderlogo.svg">
   <link rel="icon" type="image/svg+xml" href="/assets/beholderlogo.svg">
   <link rel="stylesheet" href="/assets/styles.css?v=2">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0D3V5E3Z25"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('consent', 'default', {
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      analytics_storage: 'denied'
-    });
-    gtag('js', new Date());
-    gtag('config', 'G-0D3V5E3Z25');
-  </script>
   <script defer src="/assets/script.js"></script>
 </head>
 
@@ -89,6 +78,7 @@
   <div class="container footer-inner">
     <p>© <span id="year"></span> Beholder Lab • Headed by Stefano Lasaponara (PhD), Associate professor at Sapienza University of Rome - Psychology Department </p>
     <p><a href="/contact.html">Contact</a> • <a href="mailto:stefano.lasaponara@uniroma1.it">stefano.lasaponara@uniroma1.it</a></p>
+    <p class="footer-privacy"><a href="/privacy.html">Privacy Policy</a> • <a href="/cookies.html">Cookie Policy</a> • <button type="button" class="footer-preferences" data-open-privacy-preferences>Privacy preferences</button></p>
   </div>
 </footer>
 
@@ -97,6 +87,25 @@
   const root = document.getElementById('pub-root');
   if (!root) return;
   const jsonUrl = root.dataset.json || './assets/publications.json';
+  const text = value => String(value == null ? '' : value);
+  const escapeHTML = value => text(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+  function safeExternalUrl(value) {
+    try {
+      const url = new URL(text(value), window.location.href);
+      return (url.protocol === 'https:' || url.protocol === 'http:') &&
+        !url.username && !url.password ? url.href : '';
+    } catch (_) {
+      return '';
+    }
+  }
+  function doiUrl(value) {
+    const doi = text(value).replace(/^https?:\/\/doi\.org\//i, '').trim();
+    return /^10\.\d{4,9}\/\S+$/i.test(doi)
+      ? 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/')
+      : '';
+  }
 
   // ---- Vocabolari ufficiali ----
   const TECH = [
@@ -177,24 +186,31 @@
       li.dataset.tech = (p._tech||[]).join('|');
       li.dataset.project = (p._project||[]).join('|');
 
-      const titleHTML = p.link
-        ? `<a class="title" itemprop="headline" href="${p.link}" target="_blank" rel="noopener">${p.title||''}</a>.`
-        : `<span class="title" itemprop="headline">${p.title||''}</span>.`;
+      const title = escapeHTML(p.title);
+      const authors = escapeHTML(p.authors);
+      const year = escapeHTML(p.year);
+      const venue = escapeHTML(p.venue);
+      const link = safeExternalUrl(p.link);
+      const doi = doiUrl(p.doi);
+      const pdf = safeExternalUrl(p.pdf);
+      const titleHTML = link
+        ? `<a class="title" itemprop="headline" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">${title}</a>.`
+        : `<span class="title" itemprop="headline">${title}</span>.`;
 
-      const doiHTML = p.doi
-        ? `<a href="https://doi.org/${p.doi.replace(/^https?:\/\/doi\.org\//,'')}" class="doi" itemprop="identifier" target="_blank" rel="noopener">DOI</a>`
+      const doiHTML = doi
+        ? `<a href="${escapeHTML(doi)}" class="doi" itemprop="identifier" target="_blank" rel="noopener noreferrer">DOI</a>`
         : '';
 
-      const pdfHTML = p.pdf ? ` • <a href="${p.pdf}" class="pdf" itemprop="url">PDF</a>` : '';
+      const pdfHTML = pdf ? ` • <a href="${escapeHTML(pdf)}" class="pdf" itemprop="url" target="_blank" rel="noopener noreferrer">PDF</a>` : '';
 
       li.innerHTML = `
         <article itemscope itemtype="https://schema.org/ScholarlyArticle">
-          <span class="authors" itemprop="author">${p.authors||''}</span> (${p.year||''}).
+          <span class="authors" itemprop="author">${authors}</span> (${year}).
           ${titleHTML}
-          <span class="venue" itemprop="isPartOf">${p.venue||''}</span>. ${doiHTML}${pdfHTML}
+          <span class="venue" itemprop="isPartOf">${venue}</span>. ${doiHTML}${pdfHTML}
           <div class="tag-badges">
-            ${(p._tech||[]).map(t=>`<span class="badge">${t}</span>`).join('')}
-            ${(p._project||[]).map(pr=>`<span class="badge">${pr}</span>`).join('')}
+            ${(p._tech||[]).map(t=>`<span class="badge">${escapeHTML(t)}</span>`).join('')}
+            ${(p._project||[]).map(pr=>`<span class="badge">${escapeHTML(pr)}</span>`).join('')}
           </div>
         </article>
       `;
@@ -205,7 +221,9 @@
     initFilters(list);
   }).catch(err=>{
     console.error(err);
-    root.innerHTML = `<p style="opacity:.8">Unable to load publications.<br><small>Check <code>${jsonUrl}</code>.</small></p>`;
+    const message = document.createElement('p');
+    message.textContent = `Unable to load publications. Check ${jsonUrl}.`;
+    root.replaceChildren(message);
   });
 
   // ---- Filtri ----
