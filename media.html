@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.google.com; frame-src https://www.google.com https://*.google.com; upgrade-insecure-requests">
   <title>Media • Beholder Lab</title>
   <meta name="description" content="Beholder Lab — Cognitive neuroscience of belief, attention, and decision-making.">
   <meta property="og:title" content="Media • Beholder Lab">
@@ -16,19 +18,6 @@
   <meta name="twitter:image" content="https://beholderlab.it/assets/beholderlogo.svg">
   <link rel="icon" type="image/svg+xml" href="/assets/beholderlogo.svg">
   <link rel="stylesheet" href="/assets/styles.css?v=2">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0D3V5E3Z25"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('consent', 'default', {
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      analytics_storage: 'denied'
-    });
-    gtag('js', new Date());
-    gtag('config', 'G-0D3V5E3Z25');
-  </script>
   <script defer src="/assets/script.js"></script>
 </head>
 <body>
@@ -82,7 +71,7 @@
       </div>
     </a>
 
-    <a class="media-card media-card-link" href="https://sites.google.com/view/ewcn/programs/home-2024?authuser=0" target="_blank" rel="noopener noreferrer">
+    <a class="media-card media-card-link" href="https://sites.google.com/view/ewcn/programs/home-2024" target="_blank" rel="noopener noreferrer">
       <img src="/assets/Talks.png" alt="Scientific meeting presentation at the European Workshop in Cognitive Neuropsychology 2024" class="media-card-image">
       <div class="media-card-content">
         <p class="media-card-meta">Conference talk • 2024 • Brixen (BZ)</p>
@@ -109,7 +98,7 @@
       </div>
     </a>
 
-    <a class="media-card media-card-link" href="https://sites.google.com/view/ewcn/programs/home-2025?authuser=0" target="_blank" rel="noopener noreferrer">
+    <a class="media-card media-card-link" href="https://sites.google.com/view/ewcn/programs/home-2025" target="_blank" rel="noopener noreferrer">
       <img src="/assets/EWCN25.jpg" alt="Scientific meeting presentation at the European Workshop in Cognitive Neuropsychology 2025" class="media-card-image">
       <div class="media-card-content">
         <p class="media-card-meta">Conference talk • 2025</p>
@@ -197,7 +186,7 @@
         <img src="/assets/ApandaPiaceCapirsi.png" alt="Cover of the book A Panda piace capirsi" class="media-card-image">
         <div class="media-card-content">
           <p class="media-card-meta">Editorial collaboration</p>
-          <h3><a href="https://gigaciao.com/products/a-panda-piace-capirsi?srsltid=AfmBOopCeBnUvP6Y7KOerGh0fvb5-ugZiLwFTOoujgm8hLENVzQsgFdU&variant=49196126011708" target="_blank" rel="noopener noreferrer">A Panda piace capirsi</a></h3>
+          <h3><a href="https://gigaciao.com/products/a-panda-piace-capirsi?variant=49196126011708" target="_blank" rel="noopener noreferrer">A Panda piace capirsi</a></h3>
           <p><em>A Panda piace capirsi</em> is a graphic book exploring emotions, mental well-being, and self-understanding, with a focus on experiences such as anxiety, fear, and stress. Stefano Lasaponara curated the scientific content of the project, contributing to the book's evidence-based psychological framework.</p>
         </div>
       </article>
@@ -211,6 +200,7 @@
   <div class="container footer-inner">
     <p>© <span id="year"></span> Beholder Lab • Headed by Stefano Lasaponara (PhD), Associate professor at Sapienza University of Rome - Psychology Department</p>
     <p><a href="/contact.html">Contact</a> • <a href="mailto:stefano.lasaponara@uniroma1.it">stefano.lasaponara@uniroma1.it</a></p>
+    <p class="footer-privacy"><a href="/privacy.html">Privacy Policy</a> • <a href="/cookies.html">Cookie Policy</a> • <button type="button" class="footer-preferences" data-open-privacy-preferences>Privacy preferences</button></p>
   </div>
 </footer>
 </body>

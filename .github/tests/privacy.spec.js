@@ -1,0 +1,325 @@
+const { test, expect } = require('@playwright/test');
+
+const origin = 'http://127.0.0.1:4174';
+const pages = [
+  '/index.html',
+  '/people.html',
+  '/research.html',
+  '/publications.html',
+  '/media.html',
+  '/photo-gallery.html',
+  '/contact.html',
+  '/privacy.html',
+  '/cookies.html'
+];
+
+async function mockThirdParties(page, requests) {
+  page.on('request', request => {
+    if (!request.url().startsWith(origin + '/')) requests.push(request.url());
+  });
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin) return route.continue();
+    if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js') {
+      return route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* mocked analytics tag */' });
+    }
+    if (url.hostname === 'www.google.com' && url.pathname.startsWith('/maps')) {
+      return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Mock map</title>' });
+    }
+    return route.abort();
+  });
+}
+
+async function setChoices(page, choices) {
+  await page.locator('.cookie-banner [data-action="manage"]').click();
+  if (choices.analytics) await page.locator('.preference-analytics').check();
+  if (choices.maps) await page.locator('.preference-maps').check();
+  await page.locator('.cookie-save').click();
+}
+
+test('first visit makes no third-party requests on every public page', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  for (const path of pages) {
+    const response = await page.goto(path);
+    expect(response.status()).toBe(200);
+    expect(await page.locator('.cookie-banner').isVisible()).toBeTruthy();
+    expect(await page.locator('iframe').count()).toBe(0);
+    expect(await page.evaluate(() => localStorage.getItem('beholderlab_consent_v1'))).toBeNull();
+    expect(await page.evaluate(() => document.cookie)).not.toMatch(/_ga/i);
+    await expect(page.locator('.site-footer a[href="/privacy.html"]')).toBeVisible();
+    await expect(page.locator('.site-footer a[href="/cookies.html"]')).toBeVisible();
+    await expect(page.locator('.site-footer [data-open-privacy-preferences]')).toBeVisible();
+  }
+  expect(requests).toEqual([]);
+});
+
+test('Reject all persists rejection across navigation and sends no third-party requests', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.goto('/index.html');
+  await page.locator('.cookie-banner [data-action="reject"]').click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('beholderlab_consent_v1')));
+  expect(saved.choices).toEqual({ necessary: true, analytics: false, maps: false });
+  await page.goto('/research.html');
+  expect(await page.locator('.cookie-banner').isVisible()).toBeFalsy();
+  expect(requests).toEqual([]);
+});
+
+test('closing the banner persists disabled optional choices', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.goto('/contact.html');
+  await page.locator('.cookie-close').click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('beholderlab_consent_v1')));
+  expect(saved.choices).toEqual({ necessary: true, analytics: false, maps: false });
+  expect(await page.locator('iframe').count()).toBe(0);
+  expect(requests).toEqual([]);
+});
+
+test('Analytics-only consent loads the tag after opt-in and keeps advertising denied', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.goto('/research.html');
+  await setChoices(page, { analytics: true, maps: false });
+  await expect.poll(() => requests.some(url => url.includes('googletagmanager.com/gtag/js'))).toBeTruthy();
+  await page.locator('.cookie-manage').click();
+  await page.locator('.cookie-save').click();
+  expect(requests.filter(url => url.includes('googletagmanager.com/gtag/js'))).toHaveLength(1);
+  expect(requests.some(url => /google-analytics\.com|analytics\.google\.com/.test(url))).toBeFalsy();
+  expect(await page.locator('iframe').count()).toBe(0);
+  const data = await page.evaluate(() => ({
+    commands: Array.from(window.dataLayer || [], command => Array.from(command)),
+    disabled: window['ga-disable-G-0D3V5E3Z25']
+  }));
+  expect(data.disabled).toBe(false);
+  const config = data.commands.find(command => command[0] === 'config');
+  expect(config[2]).toMatchObject({
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    send_page_view: false
+  });
+  const consentUpdates = data.commands.filter(command => command[0] === 'consent').map(command => command[2]);
+  expect(consentUpdates.every(value =>
+    value.ad_storage === 'denied' &&
+    value.ad_user_data === 'denied' &&
+    value.ad_personalization === 'denied'
+  )).toBeTruthy();
+});
+
+test('Maps-only consent loads the map without loading Analytics', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.goto('/contact.html');
+  await page.getByRole('button', { name: 'Allow and load Google Maps' }).click();
+  await expect(page.locator('.map-embed iframe')).toHaveAttribute('src', /google\.com\/maps/);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('beholderlab_consent_v1')));
+  expect(saved.choices).toEqual({ necessary: true, analytics: false, maps: true });
+  await expect.poll(() => requests.some(url => url.includes('www.google.com/maps'))).toBeTruthy();
+  expect(requests.some(url => url.includes('googletagmanager.com'))).toBeFalsy();
+});
+
+test('Accept all enables only the two disclosed services and no advertising features', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.goto('/contact.html');
+  await page.locator('.cookie-banner [data-action="accept"]').click();
+  await expect(page.locator('.map-embed iframe')).toHaveAttribute('src', /google\.com\/maps/);
+  await expect.poll(() => requests.some(url => url.includes('googletagmanager.com/gtag/js'))).toBeTruthy();
+  expect(requests.some(url => /doubleclick|googlesyndication|google-ads/.test(url))).toBeFalsy();
+  const commands = await page.evaluate(() => Array.from(window.dataLayer || [], command => Array.from(command)));
+  const consentUpdates = commands.filter(command => command[0] === 'consent').map(command => command[2]);
+  expect(consentUpdates.every(value =>
+    value.ad_storage === 'denied' &&
+    value.ad_user_data === 'denied' &&
+    value.ad_personalization === 'denied'
+  )).toBeTruthy();
+});
+
+test('revocation removes accessible Analytics cookies, unloads Maps and persists denial', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.goto('/contact.html');
+  await page.locator('.cookie-banner [data-action="accept"]').click();
+  await expect(page.locator('.map-embed iframe')).toHaveCount(1);
+  await expect.poll(() => requests.some(url => url.includes('www.google.com/maps'))).toBeTruthy();
+  await page.evaluate(() => {
+    document.cookie = '_ga=first; Path=/; SameSite=Lax';
+    document.cookie = '_ga_test=second; Path=/; SameSite=Lax';
+  });
+  expect(await page.evaluate(() => document.cookie)).toContain('_ga');
+  const requestCount = requests.length;
+  await page.locator('.cookie-manage').click();
+  await page.locator('.preference-analytics').uncheck();
+  await page.locator('.preference-maps').uncheck();
+  await page.locator('.cookie-save').click();
+  await page.waitForLoadState('load');
+  await expect(page.locator('.map-embed iframe')).toHaveCount(0);
+  expect(await page.evaluate(() => window['ga-disable-G-0D3V5E3Z25'])).toBe(true);
+  expect(await page.evaluate(() => document.cookie)).not.toMatch(/_ga(?:_|=)/);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('beholderlab_consent_v1')));
+  expect(saved.choices).toEqual({ necessary: true, analytics: false, maps: false });
+  expect(requests.slice(requestCount)).toEqual([]);
+});
+
+test('revoking in one tab disables services in another tab', async ({ page }) => {
+  const firstRequests = [];
+  await mockThirdParties(page, firstRequests);
+  await page.goto('/contact.html');
+  await page.locator('.cookie-banner [data-action="accept"]').click();
+  await expect(page.locator('.map-embed iframe')).toHaveCount(1);
+  await expect.poll(() => firstRequests.some(url => url.includes('googletagmanager.com/gtag/js'))).toBeTruthy();
+
+  const secondPage = await page.context().newPage();
+  const secondRequests = [];
+  await mockThirdParties(secondPage, secondRequests);
+  await secondPage.goto('/contact.html');
+  await expect(secondPage.locator('.map-embed iframe')).toHaveCount(1);
+  await secondPage.locator('.cookie-manage').click();
+  await secondPage.locator('.preference-analytics').uncheck();
+  await secondPage.locator('.preference-maps').uncheck();
+  await secondPage.locator('.cookie-save').click();
+
+  await expect(page.locator('.map-embed iframe')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window['ga-disable-G-0D3V5E3Z25'])).toBe(true);
+  expect(firstRequests.filter(url => url.includes('googletagmanager.com/gtag/js'))).toHaveLength(1);
+  await secondPage.close();
+});
+
+test('valid stored Maps preference is respected without implying Analytics consent', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.addInitScript(() => localStorage.setItem('beholderlab_consent_v1', JSON.stringify({
+    policyVersion: '1.0',
+    updatedAt: new Date().toISOString(),
+    choices: { necessary: true, analytics: false, maps: true }
+  })));
+  await page.goto('/contact.html');
+  await expect(page.locator('.map-embed iframe')).toHaveCount(1);
+  expect(await page.locator('.cookie-banner').isVisible()).toBeFalsy();
+  await expect.poll(() => requests.some(url => url.includes('www.google.com/maps'))).toBeTruthy();
+  expect(requests.some(url => url.includes('googletagmanager.com'))).toBeFalsy();
+});
+
+test('invalid, expired and outdated records fail closed', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.addInitScript(() => localStorage.setItem('beholderlab_consent_v1', '{malformed'));
+  await page.goto('/contact.html');
+  expect(await page.locator('.cookie-banner').isVisible()).toBeTruthy();
+  expect(await page.locator('iframe').count()).toBe(0);
+  await page.evaluate(() => localStorage.setItem('beholderlab_consent_v1', JSON.stringify({
+    policyVersion: '0.9',
+    updatedAt: new Date().toISOString(),
+    choices: { necessary: true, analytics: true, maps: true }
+  })));
+  await page.reload();
+  expect(await page.locator('.cookie-banner').isVisible()).toBeTruthy();
+  expect(await page.locator('iframe').count()).toBe(0);
+  await page.evaluate(() => localStorage.setItem('beholderlab_consent_v1', JSON.stringify({
+    policyVersion: '1.0',
+    updatedAt: '2020-01-01T00:00:00.000Z',
+    choices: { necessary: true, analytics: true, maps: true }
+  })));
+  await page.reload();
+  expect(await page.locator('.cookie-banner').isVisible()).toBeTruthy();
+  expect(await page.locator('iframe').count()).toBe(0);
+  await page.evaluate(() => localStorage.setItem('beholderlab_consent_v1', JSON.stringify({
+    policyVersion: '0.9',
+    updatedAt: new Date().toISOString(),
+    choices: { necessary: true, analytics: true, maps: true }
+  })));
+  await page.reload();
+  expect(await page.locator('.cookie-banner').isVisible()).toBeTruthy();
+  expect(requests).toEqual([]);
+});
+
+test('legacy grant is migrated to disabled categories, never to new consent', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.addInitScript(() => localStorage.setItem('beholderlab_cookie_consent', 'granted'));
+  await page.goto('/contact.html');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('beholderlab_consent_v1')));
+  expect(saved.choices).toEqual({ necessary: true, analytics: false, maps: false });
+  expect(await page.evaluate(() => localStorage.getItem('beholderlab_cookie_consent'))).toBeNull();
+  expect(await page.locator('iframe').count()).toBe(0);
+  expect(requests).toEqual([]);
+});
+
+test('preferences work with inaccessible localStorage without enabling optional services', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() { throw new DOMException('Storage is blocked', 'SecurityError'); }
+    });
+  });
+  await page.goto('/index.html');
+  await expect(page.locator('.cookie-banner')).toBeVisible();
+  await page.locator('.cookie-banner [data-action="reject"]').click();
+  expect(await page.evaluate(() => window['ga-disable-G-0D3V5E3Z25'])).toBe(true);
+  expect(requests).toEqual([]);
+  await page.reload();
+  await expect(page.locator('.cookie-banner')).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
+test('navigation, publication and gallery content, animation and preferences remain usable', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.addInitScript(() => {
+    window.__animationFrames = 0;
+    const requestFrame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => {
+      window.__animationFrames += 1;
+      return requestFrame(callback);
+    };
+  });
+  await page.goto('/index.html');
+  await expect(page.locator('#nav')).toBeVisible();
+  await expect(page.locator('.nav-toggle')).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.nav-toggle').click();
+  expect(await page.locator('#nav').evaluate(element => element.classList.contains('show'))).toBeTruthy();
+  await page.locator('#nav a[href="/publications.html"]').click();
+  await expect(page.locator('.publist li').first()).toBeVisible();
+  await page.goto('/photo-gallery.html');
+  await expect(page.locator('.gallery-album')).toBeVisible();
+  await page.goto('/index.html');
+  await expect.poll(() => page.evaluate(() => window.__animationFrames)).toBeGreaterThan(0);
+  await page.goto('/privacy.html');
+  await expect(page.getByRole('link', { name: 'Cookie Policy' }).first()).toBeVisible();
+  await page.locator('.cookie-manage').click();
+  const dialog = page.locator('.privacy-dialog');
+  await expect(dialog).toHaveAttribute('open', '');
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toHaveAttribute('open', '');
+  expect(requests).toEqual([]);
+});
+
+test('publication JSON is rendered as text and unsafe links are discarded', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.route('**/assets/publications.json', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify([{
+      title: '<img src=x onerror=alert(1)>',
+      authors: '<script>alert(2)</script>',
+      venue: 'Test',
+      year: 2026,
+      link: 'javascript:alert(3)',
+      doi: 'not-a-doi',
+      pdf: 'data:text/html,alert(4)'
+    }])
+  }));
+  await page.goto('/publications.html');
+  await expect(page.locator('.publist .title')).toContainText('<img src=x onerror=alert(1)>');
+  expect(await page.locator('.publist img, .publist script').count()).toBe(0);
+  expect(await page.locator('.publist .title a').count()).toBe(0);
+  expect(await page.locator('.publist .doi').count()).toBe(0);
+  expect(await page.locator('.publist .pdf').count()).toBe(0);
+  expect(requests).toEqual([]);
+});

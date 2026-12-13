@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.google.com; frame-src https://www.google.com https://*.google.com; upgrade-insecure-requests">
   <title>Home • Beholder Lab</title>
   <meta name="description" content="Beholder Lab — Cognitive neuroscience of belief, attention, and predictions.">
   <meta property="og:title" content="Home • Beholder Lab">
@@ -16,19 +18,6 @@
   <meta name="twitter:image" content="https://beholderlab.it/assets/beholderlogo.svg">
   <link rel="icon" type="image/svg+xml" href="/assets/beholderlogo.svg">
   <link rel="stylesheet" href="/assets/styles.css?v=2">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0D3V5E3Z25"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('consent', 'default', {
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      analytics_storage: 'denied'
-    });
-    gtag('js', new Date());
-    gtag('config', 'G-0D3V5E3Z25');
-  </script>
   <script defer src="/assets/script.js"></script>
   <script type="application/ld+json">
   {
@@ -134,6 +123,7 @@
   <div class="container footer-inner">
     <p>© <span id="year"></span> Beholder Lab • Headed by Stefano Lasaponara (PhD), Associate Professor at Sapienza University of Rome - Psychology Department </p>
     <p><a href="/contact.html">Contact</a> • <a href="mailto:stefano.lasaponara@uniroma1.it">stefano.lasaponara@uniroma1.it</a></p>
+    <p class="footer-privacy"><a href="/privacy.html">Privacy Policy</a> • <a href="/cookies.html">Cookie Policy</a> • <button type="button" class="footer-preferences" data-open-privacy-preferences>Privacy preferences</button></p>
   </div>
 </footer>
 <script>
@@ -148,11 +138,17 @@
   var timer = null;
   var paused = false;
 
-  function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
-  function safeUrl(u){ return (u && /^https?:\/\//i.test(u)) ? u : ''; }
+  function escHtml(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function safeUrl(u){
+    try {
+      var url = new URL(String(u || ''), location.href);
+      return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password ? url.href : '';
+    } catch (_) { return ''; }
+  }
 
   function renderPub(p){
-    var href = safeUrl(p.link) || (p.doi ? safeUrl('https://doi.org/'+encodeURIComponent(p.doi.replace(/^https?:\/\/doi\.org\//,''))) : '');
+    var doi = p.doi ? String(p.doi).replace(/^https?:\/\/doi\.org\//i,'') : '';
+    var href = safeUrl(p.link) || (doi ? safeUrl('https://doi.org/'+doi.split('/').map(encodeURIComponent).join('/')) : '');
     var titleHTML = href
       ? '<a href="'+escHtml(href)+'" target="_blank" rel="noopener">'+escHtml(p.title||'')+'</a>'
       : escHtml(p.title||'');
