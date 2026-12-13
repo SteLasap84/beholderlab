@@ -97,7 +97,9 @@ test('Analytics-only consent loads the tag after opt-in and keeps advertising de
   expect(config[2]).toMatchObject({
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
-    send_page_view: false
+    send_page_view: false,
+    cookie_expires: 15552000,
+    cookie_update: false
   });
   const consentUpdates = data.commands.filter(command => command[0] === 'consent').map(command => command[2]);
   expect(consentUpdates.every(value =>
@@ -306,7 +308,7 @@ test('navigation, publication and gallery content, animation and preferences rem
   await page.locator('#nav a[href="/publications.html"]').click();
   await expect(page.locator('.publist li').first()).toBeVisible();
   await page.goto('/photo-gallery.html');
-  await expect(page.locator('.gallery-album')).toBeVisible();
+  await expect(page.locator('.gallery-album').first()).toBeVisible();
   await page.goto('/index.html');
   await expect.poll(() => page.evaluate(() => window.__animationFrames)).toBeGreaterThan(0);
   await page.goto('/privacy.html');

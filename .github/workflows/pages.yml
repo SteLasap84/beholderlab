@@ -21,10 +21,12 @@ jobs:
       - uses: actions/checkout@v5
       - name: Generate photo gallery index
         run: python3 .github/scripts/build_gallery.py
+      - name: Package public website files
+        run: python3 .github/scripts/package_site.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     environment:
