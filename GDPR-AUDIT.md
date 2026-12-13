@@ -1,14 +1,27 @@
 # Beholder Lab privacy and technical audit
 
-**Status:** implementation and policy drafts for administrator/legal review; not a legal certification.  
+**Status:** second-stage technical review; policy final publication remains blocked by the explicit administrator items below. This is not a legal certification.
 **Audit date:** 13 December 2026  
-**Branch:** `gdpr-compliance`
+**Branch:** `second-stage-privacy-review`
 
 ## Executive summary
 
 The original site loaded Google Analytics on all seven public pages before any choice, used denied Consent Mode defaults (which can still transmit cookieless pings), and embedded a Google Maps iframe directly on Contact. Consent was an unversioned `granted`/`denied` localStorage string with no Maps category. The privacy work removes those automatic connections, adds independent prior opt-in for Analytics and Maps, and documents unresolved controller/provider/legal facts instead of guessing them.
 
-The bilingual Privacy and Cookie Policy pages are **drafts**. They must not be presented as legally validated or as final notices until the administrator completes the checklist below. Technical changes do not by themselves establish GDPR/ePrivacy compliance.
+The confirmed controller is **Prof. Stefano Lasaponara, acting as a natural person** for this personally managed academic website. Sapienza University of Rome is his professional affiliation and is not the controller on that basis alone. The confirmed privacy contact is `stefano.lasaponara@uniroma1.it`. The bilingual Privacy and Cookie Policy pages remain clearly marked as blocked from final publication because the postal address, any applicable DPO details, approved legal-basis mapping, retention criteria, provider arrangements, transfer safeguards and final wording approval are still outstanding. Technical changes do not by themselves establish GDPR/ePrivacy compliance.
+
+## Second-stage review findings
+
+- **Controller correction:** the policy pages now identify Prof. Stefano Lasaponara as the natural-person controller and distinguish Sapienza's professional affiliation. The controller's postal address is still required under Articles 13/14.
+- **Legal-basis mapping:** necessary website delivery/security, correspondence, public profiles/publications/photos, and optional services are now described with a proposed basis mapping and explicit facts that require controller approval. Analytics and Maps use affirmative consent under Article 6(1)(a) GDPR and prior consent under Article 122 of the Italian Data Protection Code.
+- **Retention:** the six-calendar-month local preference interval is documented as a re-prompt safeguard, not provider retention. GitHub logs, Analytics event data/cookies, email, profiles, publications and photographs still require controller-approved criteria.
+- **Provider and transfer disclosures:** no Google, GitHub or mailbox contractual role, subprocessor, destination, adequacy decision, Data Privacy Framework status or SCC is invented. The controller must document the actual arrangements and safeguards.
+- **GitHub Actions `action_required`:** the merge-triggered runs `49111116334` (Deploy website) and `49111116340` (Privacy regression tests) completed with `action_required` before creating any jobs. Manual `workflow_dispatch` runs `49111155698` and `49111157957` then completed successfully. This pattern is consistent with GitHub requiring approval for a workflow run created from a pull-request/fork or workflow change, not with a build or deployment failure. The repository owner can approve the pending workflow in the Actions UI; manual dispatch is the documented workaround. Future runs should be checked for approval before treating `action_required` as a code failure.
+- **Analytics revocation and cross-tab:** same-origin `storage` events update open tabs, disable Analytics, remove the map and reload a previously active Analytics tab. The browser suite covers this path. This cannot stop an already in-flight request or erase provider-side data.
+- **CSP and Analytics/Maps:** the meta CSP permits the dynamically loaded Google tag, configured Analytics endpoints and Google Maps frames only after consent. CI verifies the permitted mock tag and map load, but a real deployed-domain network/CSP audit is still required because provider subresources and account settings cannot be reproduced by the local mock.
+- **Enhanced measurement:** `send_page_view: false`, `allow_google_signals: false`, and `allow_ad_personalization_signals: false` are set in code. GA4 Enhanced Measurement is a property-level setting and is not disabled by these JavaScript flags; the controller must disable unnecessary enhanced-measurement events or document each enabled event and its legal basis.
+- **Expiration and deletion:** records expire after six calendar months and invalid/future/outdated records fail closed. Accessible first-party Analytics cookies are removed across relevant paths/domains; HttpOnly/third-party cookies and data already transmitted cannot be removed by page JavaScript.
+- **Pre-consent requests and accessibility:** local Playwright tests observe no third-party requests or map iframe on first visit across all nine pages, and policy links work without optional consent. Live-domain verification remains outstanding.
 
 ## Initial audit findings and verification
 
@@ -20,7 +33,7 @@ The bilingual Privacy and Cookie Policy pages are **drafts**. They must not be p
 | Banner lacked policy links; Accept was emphasized over Reject | `assets/script.js` created an Italian-only banner with differently styled buttons | Added equal-prominence Accept all and Reject all, links, an accessible X that rejects optional services, and English/Italian interface controls. |
 | Consent was unversioned and had no timestamp | Legacy key stored only `granted` or `denied` | New structured timestamped policy-version record; malformed, inaccessible, expired or outdated state fails closed. Legacy values never grant categories. |
 | Revocation did not remove Analytics cookies | No revocation cleanup existed | Disables the Google measurement opt-out flag, updates consent, removes accessible first-party Analytics cookie names across relevant paths/domains, and reloads after Analytics revocation. |
-| Privacy and Cookie Policy pages absent | No `privacy.html` or `cookies.html` existed | Added bilingual drafts and links from all page footers and the sitemap. |
+| Privacy and Cookie Policy pages absent | No `privacy.html` or `cookies.html` existed | Added bilingual notices and links from all page footers and the sitemap; final publication remains blocked by the explicit administrator items. |
 | Fonts and system stack | CSS uses system fonts; no remote font imports/resources found by source search | System font stack preserved; no external font service added. |
 | Additional DOM-XSS risk | `publications.html` inserted Scopus JSON title, author, venue, link, DOI and PDF values via `innerHTML` without escaping/URL allowlisting | Values are escaped; URLs are limited to HTTP(S), unsafe schemes rejected, and malformed DOI data discarded. Latest-publication rendering also validates URLs. |
 | Unnecessary URL parameters | Found `authuser=0` on two Google Sites links and an `srsltid` product referral parameter | Removed these parameters while preserving destinations. |
@@ -94,7 +107,7 @@ Test scenarios cover: no optional requests across nine pages; rejection and navi
 **Local run:** `npm ci && CHROMIUM_PATH=/usr/bin/google-chrome npm run test:privacy`  
 **CI run:** `npm run test:privacy`; see `.github/workflows/privacy-tests.yml`.
 
-**Executed results:** Playwright: 14 tests passed in Chromium, including cross-tab revocation. Gallery generator tests: 2 passed. JavaScript syntax, both JSON files and `git diff --check`: passed. Local links were checked across all nine pages and resolved. Photo EXIF scan and byte-preservation comparison passed.
+**Executed results:** Playwright: 15 tests passed in Chromium, including cross-tab revocation and the new CSP allowance check. Gallery generator tests: 2 passed. JavaScript syntax and `git diff --check`: passed. Local links were checked across all nine pages and resolved. Photo EXIF scan and byte-preservation comparison passed.
 
 Tests use a local static server and mocked third-party services; they do not prove the deployed domain's response headers, Google property settings, provider behavior or exact cookie inventory. A fresh-browser network audit on `https://beholderlab.it/` after deployment is required before release.
 
@@ -111,10 +124,12 @@ Tests use a local static server and mocked third-party services; they do not pro
 ## Administrator checklist — must complete before final publication/deployment
 
 - [ ] Confirm the actual data controller's legal identity, status, postal address and whether any joint controllers exist. Do not infer this from Sapienza affiliation.
+- [x] Controller identity and privacy email confirmed: Prof. Stefano Lasaponara, natural person; `stefano.lasaponara@uniroma1.it`. Postal address is still outstanding.
 - [ ] Ask whether Sapienza's DPO/privacy office must be involved and confirm whether a DPO applies to the actual controller.
 - [ ] Confirm the legal basis, source and Article 14 information where required for researchers' professional profiles and public scholarly details.
 - [ ] Verify rights, lawful bases, permissions, notices and removal procedure for every researcher/event photograph. Confirm authorisations for people in gallery images.
 - [ ] Review the Google Analytics property: disable Google Signals and advertising personalization at account level, verify no user-provided data/user ID is configured, confirm data-sharing settings, data retention and cookie expiry. Confirm the property is appropriate for the site/controller.
+- [ ] Review GA4 Enhanced Measurement and disable events not needed for the stated purpose, or document each enabled event, data flow and legal basis.
 - [ ] Verify the actual Analytics and Maps cookies/storage using a fresh browser after separate consent, including expiry and revocation behavior. Keep the cookie inventory synchronized with findings.
 - [ ] Verify Google and GitHub contractual arrangements, provider roles, terms, subprocessors, retention and any applicable data-processing agreements.
 - [ ] Verify the actual international transfer locations and safeguards for Google, GitHub and email providers. Do not state adequacy, DPF participation or SCCs without evidence.
@@ -122,6 +137,7 @@ Tests use a local static server and mocked third-party services; they do not pro
 - [ ] Confirm legal bases and retention criteria for server security data, profiles, photos and publication metadata.
 - [ ] Complete Article 13/14 fields and approve final English and Italian Privacy and Cookie Policies; remove the draft warning only after review.
 - [ ] Verify GitHub Pages HTTPS enforcement, custom-domain response behavior, no mixed content and current network requests on the deployed website. Test first visit, rejection, Analytics only, Maps only, acceptance and revocation in fresh browser profiles.
+- [ ] If a run shows `action_required`, approve it in the repository Actions interface after reviewing workflow changes; the successful manual runs show that the workflows themselves are executable.
 - [ ] Review the local consent record as one technical accountability measure only; decide whether a separate, proportionate consent evidence process is required. Do not add a tracking identifier.
 
 ## Remaining legal and technical limitations
@@ -132,7 +148,7 @@ Tests use a local static server and mocked third-party services; they do not pro
 - Browser script cannot remove cookies exclusively controlled by third-party domains or reverse provider-side collection. It attempts to remove accessible first-party Analytics cookies only.
 - Local preferences demonstrate a stored state, not identity or a tamper-proof consent record.
 - Consent UI intentionally uses native dialog plus localized strings; final accessibility review with assistive technology and Italian legal-text review remain recommended.
-- GitHub Pages response headers and deployed DNS/TLS configuration were not tested from this local checkout. HTML meta cannot set arbitrary HTTP headers.
+- GitHub Pages reports the custom domain as built and its certificate as approved for `beholderlab.it` and `www.beholderlab.it`; DNS/network resolution from this execution environment still failed, so deployed response headers, live CSP behavior and live network requests remain unverified. HTML meta cannot set arbitrary HTTP headers.
 - Full accessibility audit, live-domain network verification and current Google account settings are outstanding.
 - This work covers the public website only, not research-participant processing, consent forms, ethics review, recruitment tools or research datasets.
 
@@ -158,9 +174,12 @@ Tests use a local static server and mocked third-party services; they do not pro
 - Google Analytics, configuration reference (`allow_google_signals`, `allow_ad_personalization_signals`): <https://developers.google.com/analytics/devguides/collection/ga4/reference/config>.
 - Google Analytics, cookie usage and cookie expiry configuration: <https://support.google.com/analytics/answer/11397207>.
 - Google Analytics, data retention controls: <https://support.google.com/analytics/answer/7667196>.
+- Google Analytics, privacy controls including Google Signals and data retention: <https://support.google.com/analytics/answer/9019185>.
+- Google Analytics, data controls and consent management: <https://support.google.com/analytics/answer/13126616>.
 - Google Privacy Policy: <https://policies.google.com/privacy>.
 - Google Maps Embed documentation: <https://developers.google.com/maps/documentation/embed/embedding-map>.
 - GitHub Docs, What is GitHub Pages? (visitor IP logging for security): <https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages>.
 - GitHub Docs, securing a Pages site with HTTPS: <https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https>.
+- GitHub Docs, approving workflow runs from public forks: <https://docs.github.com/actions/managing-workflow-runs/approving-workflow-runs-from-public-forks>.
 
 Provider documentation and account behavior can change. Recheck official documentation and live settings before final policy approval.

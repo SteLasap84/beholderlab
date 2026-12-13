@@ -107,6 +107,27 @@ test('Analytics-only consent loads the tag after opt-in and keeps advertising de
   )).toBeTruthy();
 });
 
+test('consented Analytics and Maps resources are allowed by the site CSP', async ({ page }) => {
+  const requests = [];
+  const violations = [];
+  await mockThirdParties(page, requests);
+  await page.addInitScript(() => {
+    window.__cspViolations = [];
+    window.addEventListener('securitypolicyviolation', event => {
+      window.__cspViolations.push({
+        blockedURI: event.blockedURI,
+        violatedDirective: event.violatedDirective
+      });
+    });
+  });
+  await page.goto('/contact.html');
+  await page.locator('.cookie-banner [data-action="accept"]').click();
+  await expect(page.locator('.map-embed iframe')).toHaveCount(1);
+  await expect.poll(() => requests.some(url => url.includes('googletagmanager.com/gtag/js'))).toBeTruthy();
+  violations.push(...await page.evaluate(() => window.__cspViolations));
+  expect(violations).toEqual([]);
+});
+
 test('Maps-only consent loads the map without loading Analytics', async ({ page }) => {
   const requests = [];
   await mockThirdParties(page, requests);
