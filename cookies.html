@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.google.com; frame-src https://www.google.com https://*.google.com; upgrade-insecure-requests">
   <title>Cookie Policy • Beholder Lab</title>
-  <meta name="description" content="Cookie and local storage information for the Beholder Lab website.">
+  <meta name="description" content="Cookie and browser storage information for the Beholder Lab website.">
   <link rel="icon" type="image/svg+xml" href="/assets/beholderlogo.svg">
   <link rel="stylesheet" href="/assets/styles.css?v=4">
   <script defer src="/assets/script.js"></script>
@@ -31,8 +31,7 @@
 </header>
 <main class="container policy-content">
   <h1>Cookie Policy</h1>
-  <p class="lede">Website storage information • Notice revision 1.1 • Last updated: 13 December 2026</p>
-  <p class="policy-review-notice"><strong>FINAL PUBLICATION BLOCKED — REQUIRED DETAILS OUTSTANDING.</strong> The controller is Prof. Stefano Lasaponara, acting as a natural person, and the privacy email is confirmed. Before final approval, the controller must verify the necessity and retention of local preference storage, the actual Analytics and Maps inventory, Google property settings including enhanced measurement, provider roles and transfer safeguards, and the final wording in both languages.</p>
+  <p class="lede">Website cookies and browser storage • Revision 2.0 • Last updated: 13 December 2026</p>
   <nav class="policy-language-links" aria-label="Choose language">
     <a href="#english">English</a><a href="#italiano">Italiano</a>
   </nav>
@@ -40,100 +39,102 @@
   <article id="english" lang="en">
     <h2>English</h2>
     <section>
-      <h3>What are cookies and similar technologies?</h3>
-      <p>Cookies are small values stored by a website in the browser. Similar technologies include browser localStorage, sessionStorage, pixels and embedded third-party content. LocalStorage is distinct from a cookie: it is not automatically sent with each HTTP request, but remains in the browser until removed or changed by the site.</p>
+      <h3>Cookies and similar storage</h3>
+      <p>A cookie is a value stored in the browser and sent with requests to the domain that set it. <code>localStorage</code> and <code>sessionStorage</code> are different browser storage mechanisms and are not automatically attached to ordinary HTTP requests. An embedded third-party frame may use its own cookies or storage.</p>
     </section>
     <section>
-      <h3>What this website uses</h3>
-      <p>The website is personally managed by Prof. Stefano Lasaponara, who is the controller for this website as a natural person. Sapienza University of Rome is his professional affiliation, not the controller on that basis alone. The website does not load optional Google Analytics or Google Maps resources before the corresponding affirmative choice. The preference record is stored in localStorage so the site can remember the categories selected on this device. It is not a tracking identifier and is not sent to the website server as part of ordinary requests. If browser storage is unavailable or invalid, optional services remain disabled.</p>
-      <p>On Contact, Maps remains a local placeholder until a separate Maps choice. Choosing Analytics does not enable Maps, and choosing Maps does not enable Analytics. When activated, the Google iframe is removed on revocation and an ordinary external map link remains available.</p>
+      <h3>How choices work</h3>
+      <p>Strictly necessary storage remembers the privacy choices made on this device. Google Analytics and Google Maps are separate optional services, both off by default. Analytics is loaded only after its affirmative choice; Maps is loaded only after its separate affirmative choice on Contact. No optional Google resource, Analytics ping or Maps frame is loaded before the relevant choice. The site uses system fonts and does not request remote font services.</p>
+      <p>Use “Reject all” or the banner's close button to leave optional services off. The persistent <button type="button" class="footer-preferences" data-open-privacy-preferences>Privacy preferences</button> control lets you change or withdraw choices at any time. Preferences last six calendar months. Scrolling, browsing or inactivity is not consent.</p>
     </section>
     <section>
-      <h3>Storage inventory</h3>
+      <h3>Browser storage inventory</h3>
       <div class="policy-table-wrap">
         <table class="policy-table">
-          <thead><tr><th>Name</th><th>Provider</th><th>Purpose</th><th>Category</th><th>Storage type</th><th>Duration / expiry</th><th>Prior consent?</th></tr></thead>
+          <thead><tr><th>Name</th><th>Provider</th><th>Purpose</th><th>Category</th><th>Storage</th><th>Duration</th><th>Prior consent</th></tr></thead>
           <tbody>
-            <tr><td><code>beholderlab_consent_v1</code></td><td>Beholder Lab site; controller Prof. Stefano Lasaponara</td><td>Remember necessary and optional category choices; contains policy version and choice timestamp, no visitor identifier.</td><td>Strictly necessary preference storage</td><td>localStorage</td><td>Six calendar months from the last choice, or until updated/cleared</td><td>No, where strictly necessary to remember the user's choice; controller must confirm necessity and retention</td></tr>
-            <tr><td><code>beholderlab_consent_revoked</code></td><td>Beholder Lab site; controller Prof. Stefano Lasaponara</td><td>Temporary same-tab guard when persistent storage cannot record a denial; prevents optional services from loading during that tab.</td><td>Strictly necessary fail-closed state</td><td>sessionStorage</td><td>Until the tab/session ends or persistent preferences become available</td><td>No, where strictly necessary for the fail-closed preference control; controller must confirm</td></tr>
-            <tr><td><code>beholderlab_cookie_consent</code></td><td>Previous Beholder Lab site code</td><td>Legacy migration only. It is never treated as consent to current categories; migration writes all optional categories as off.</td><td>Legacy preference storage</td><td>localStorage</td><td>Read once and removed during migration where browser storage permits</td><td>Not applicable; no optional permission is derived from it</td></tr>
-            <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics (Google)</td><td>Potential Analytics user/session measurement identifiers after Analytics opt-in. Actual use, enhanced measurement and settings require live verification.</td><td>Optional analytics</td><td>Tag may set first-party cookies</td><td>Google documents a two-year default, configurable by the property (up to 25 months); browsers may impose shorter limits; actual setting requires verification</td><td>Yes, before loading Analytics</td></tr>
-            <tr><td>Other Google Analytics cookies, if any</td><td>Google Analytics (Google)</td><td>May vary by tag configuration, browser and account settings; no exhaustive active inventory has been verified.</td><td>Optional analytics</td><td>Cookie or comparable browser storage</td><td>Not verified; check browser and account configuration</td><td>Yes, before loading Analytics</td></tr>
-            <tr><td>Google Maps storage, if any</td><td>Google Maps (Google)</td><td>Provider-selected storage or identifiers when the visitor explicitly loads the map.</td><td>Optional embedded content</td><td>Third-party iframe storage</td><td>May vary; not verified from repository code</td><td>Yes, before loading the iframe</td></tr>
+            <tr><td><code>beholderlab_consent_v1</code></td><td>Beholder Lab; controller Prof. Stefano Lasaponara</td><td>Stores policy version, timestamp and necessary/Analytics/Maps choices; contains no visitor identifier.</td><td>Necessary preference storage</td><td>localStorage</td><td>Six calendar months from the recorded choice, or until updated/cleared</td><td>No, to remember the user's privacy choice</td></tr>
+            <tr><td><code>beholderlab_consent_revoked</code></td><td>Beholder Lab</td><td>Tab-scoped fail-closed rejection state if persistent storage cannot save a denial.</td><td>Necessary fallback</td><td>sessionStorage</td><td>Until the tab/session ends or persistent preference storage works</td><td>No, used only to keep optional services off</td></tr>
+            <tr><td><code>beholderlab_cookie_consent</code></td><td>Previous Beholder Lab code</td><td>Legacy migration input only. It never grants current Analytics or Maps permission; the migration records both as off and removes the legacy key where possible.</td><td>Legacy preference</td><td>localStorage</td><td>Read once during migration and then removed where storage permits</td><td>Not applicable; no optional permission is derived</td></tr>
+            <tr><td><code>_ga</code></td><td>Google Analytics; first-party cookie on this site</td><td>Distinguishes visitors for aggregated website usage measurement.</td><td>Optional analytics</td><td>Cookie</td><td>Six months from the first visit; subsequent visits do not renew expiry. Browser limits may shorten it.</td><td>Yes, before Analytics loads</td></tr>
+            <tr><td><code>_ga_&lt;container-id&gt;</code></td><td>Google Analytics; first-party cookie on this site</td><td>Persists Analytics session state. The suffix is generated for the Analytics property.</td><td>Optional analytics</td><td>Cookie</td><td>Six months from the first visit; subsequent visits do not renew expiry. Browser limits may shorten it.</td><td>Yes, before Analytics loads</td></tr>
+            <tr><td>Google Maps provider cookies/storage (names vary)</td><td>Google Maps; third-party frame</td><td>Provider-selected functions when the visitor explicitly loads the interactive map.</td><td>Optional embedded content</td><td>Third-party cookies or browser storage, if set by Google</td><td>Provider/browser dependent; no fixed duration is stated by this site</td><td>Yes, before the map frame loads</td></tr>
           </tbody>
         </table>
       </div>
-      <p>The first two rows are verified in the repository implementation. The Google rows are potential technologies based on the enabled service and provider documentation, not a claim that every listed item was observed in a deployed browser. Browser testing and the Google property settings must confirm the actual inventory, enhanced-measurement events and expiry behavior. The controller must also document the selected legal basis and provider arrangements in the Privacy Policy.</p>
+      <p>The Analytics cookie names are those documented for GA4; their use on this site is conditional on consent and the configured tag. The controller-confirmed Google Analytics property setting is six months from the first visit, with no expiry renewal on later visits. Exact cookies and storage set by a Google Maps frame depend on Google and the browser; this site does not claim that a particular Maps cookie was observed or set in every visit. GitHub's server-side IP security logs are not browser cookies or local storage.</p>
     </section>
     <section>
-      <h3>Refusing, changing or withdrawing choices</h3>
-      <p>Select “Reject all” or close the first banner with its X to keep optional services off. Use the persistent <button type="button" class="footer-preferences" data-open-privacy-preferences>Privacy preferences</button> control at any time to change categories separately. A choice is retained for six calendar months. The site does not treat scrolling, browsing or inactivity as consent and does not request the same decision again before six months unless the policy version changes materially or the previous choice cannot be read.</p>
-      <p>When Analytics is withdrawn, the site disables further collection, invokes Google's Analytics opt-out flag, attempts to remove accessible first-party Analytics cookies across applicable paths/domains, and reloads the page. Cookies controlled exclusively by Google and information already sent to Google cannot be withdrawn by deleting local browser data. Withdrawing Maps removes the iframe; it cannot reverse a connection already made.</p>
-      <p>You may also clear site data in your browser settings. This removes the local preference record and may cause the banner to appear on a later visit. Browser controls and names vary by browser.</p>
+      <h3>Analytics privacy settings</h3>
+      <p>The controller confirmed on 13 December 2026 that Google Signals, User-ID, user-provided data collection, user-provided-data functionality, granular location/device collection, advertising personalisation in all 307 regions, Enhanced Measurement, optional data sharing, business insights/modelling contributions, technical support data sharing, business recommendations, Google Ads links and additional connected site tags are disabled. Email-address redaction is enabled. The property retention for user-level and event-level data is two months, with reset on new activity disabled; the setting does not necessarily shorten Google's standard aggregated reports. Advertising consent is not automatically marked, and advertising or behavioural-modelled data is not transmitted without the required consent. Diagnostics are restricted by the tag's consent configuration. These account settings do not make Analytics requests occur before your separate affirmative choice.</p>
     </section>
     <section>
-      <h3>Third-party information</h3>
+      <h3>Changing or withdrawing consent</h3>
+      <p>When Analytics is withdrawn, the site disables further collection, invokes Google's Analytics opt-out flag, attempts to delete accessible first-party Analytics cookies across applicable paths and domains, and reloads the page. Cookies that are HttpOnly or controlled only by Google on another domain cannot be deleted by this site. Deleting browser data cannot erase information already sent to Google. Withdrawing Maps removes its iframe and restores the local placeholder, but cannot undo a connection already made.</p>
+      <p>You may also clear site data in your browser settings. This removes stored choices, so the banner may appear again on a later visit. Browser controls differ.</p>
+    </section>
+    <section>
+      <h3>Provider information</h3>
       <ul>
+        <li><a href="/privacy.html">Beholder Lab Privacy Policy</a></li>
         <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></li>
         <li><a href="https://support.google.com/analytics/answer/6004245" target="_blank" rel="noopener noreferrer">Google Analytics data safeguards and privacy</a></li>
+        <li><a href="https://support.google.com/analytics/answer/7667196" target="_blank" rel="noopener noreferrer">Google Analytics data retention</a></li>
         <li><a href="https://developers.google.com/analytics/devguides/collection/ga4/cookie-usage" target="_blank" rel="noopener noreferrer">Google Analytics cookie usage</a></li>
         <li><a href="https://developers.google.com/maps/documentation/embed/embedding-map" target="_blank" rel="noopener noreferrer">Google Maps Embed documentation</a></li>
-        <li><a href="https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9677876" target="_blank" rel="noopener noreferrer">Italian Garante cookie and tracking guidelines (10 June 2021)</a></li>
+        <li><a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9677876" target="_blank" rel="noopener noreferrer">Italian Garante cookie and tracking guidelines (10 June 2021)</a></li>
       </ul>
-    </section>
-    <section>
-      <h3>Inventory review</h3>
-      <p>The controller must verify Analytics cookies and expiration in a clean browser after opt-in, Google Maps storage after explicit activation, behavior in current browsers, Google Analytics retention and enhanced-measurement settings, provider roles and transfer safeguards. Provider-side logs and cookies on third-party domains are not fully visible to this website and cannot be inventoried exhaustively from source code.</p>
     </section>
   </article>
 
   <article id="italiano" lang="it">
     <h2>Italiano</h2>
     <section>
-      <h3>Cosa sono cookie e tecnologie analoghe?</h3>
-      <p>I cookie sono piccoli valori memorizzati dal sito nel browser. Tecnologie analoghe comprendono localStorage, sessionStorage, pixel e contenuti incorporati di terzi. localStorage è distinto dai cookie: non viene inviato automaticamente con ogni richiesta HTTP, ma resta nel browser finché il sito non lo modifica o l’utente lo cancella.</p>
+      <h3>Cookie e memorie analoghe</h3>
+      <p>Un cookie è un valore memorizzato nel browser e inviato con le richieste al dominio che lo ha impostato. <code>localStorage</code> e <code>sessionStorage</code> sono meccanismi distinti e non vengono allegati automaticamente alle normali richieste HTTP. Un riquadro incorporato di terzi può usare cookie o altre memorie proprie.</p>
     </section>
     <section>
-      <h3>Cosa utilizza questo sito</h3>
-      <p>Il sito è gestito personalmente dal Prof. Stefano Lasaponara, titolare del trattamento in quanto persona fisica. Sapienza Università di Roma è la sua affiliazione professionale e non è titolare per il solo fatto dell’affiliazione. Il sito non carica risorse facoltative Google Analytics o Google Maps prima della scelta affermativa corrispondente. Le preferenze sono memorizzate in localStorage per ricordare le categorie selezionate su questo dispositivo. Non costituiscono un identificativo di tracciamento e non vengono inviate al server del sito nelle normali richieste. Se la memoria del browser non è disponibile o il dato non è valido, i servizi facoltativi restano disattivati.</p>
-      <p>Nella pagina Contatti, Maps resta un segnaposto locale fino a una scelta separata. Analytics non abilita Maps e Maps non abilita Analytics. Quando attivato, il riquadro Google viene rimosso alla revoca e resta disponibile un normale collegamento esterno alla mappa.</p>
+      <h3>Come funzionano le scelte</h3>
+      <p>Le memorie strettamente necessarie ricordano le scelte privacy effettuate su questo dispositivo. Google Analytics e Google Maps sono servizi facoltativi indipendenti e inizialmente disattivati. Analytics viene caricato solo dopo la scelta affermativa corrispondente; Maps viene caricato solo dopo una scelta affermativa separata nella pagina Contatti. Prima della relativa scelta non vengono caricati risorse Google facoltative, ping Analytics o riquadri Maps. Il sito usa font di sistema e non richiede servizi di font remoti.</p>
+      <p>Seleziona “Rifiuta tutti” o chiudi il banner per mantenere disattivati i servizi facoltativi. Il controllo persistente <button type="button" class="footer-preferences" data-open-privacy-preferences>Preferenze privacy</button> consente di modificare o revocare le scelte in qualsiasi momento. Le preferenze durano sei mesi di calendario. Scorrimento, navigazione o inattività non costituiscono consenso.</p>
     </section>
     <section>
-      <h3>Inventario delle tecnologie di memorizzazione</h3>
+      <h3>Inventario delle memorie del browser</h3>
       <div class="policy-table-wrap">
         <table class="policy-table">
-          <thead><tr><th>Nome</th><th>Fornitore</th><th>Finalità</th><th>Categoria</th><th>Tipo di memoria</th><th>Durata / scadenza</th><th>Consenso preventivo?</th></tr></thead>
+          <thead><tr><th>Nome</th><th>Fornitore</th><th>Finalità</th><th>Categoria</th><th>Memoria</th><th>Durata</th><th>Consenso preventivo</th></tr></thead>
           <tbody>
-            <tr><td><code>beholderlab_consent_v1</code></td><td>Sito Beholder Lab; titolare Prof. Stefano Lasaponara</td><td>Ricorda scelte necessarie e facoltative; contiene versione dell’informativa e data della scelta, senza identificativo del visitatore.</td><td>Preferenze strettamente necessarie</td><td>localStorage</td><td>Sei mesi di calendario dall’ultima scelta, salvo modifica/cancellazione</td><td>No, se strettamente necessario a ricordare la scelta; il titolare deve confermare necessità e conservazione</td></tr>
-            <tr><td><code>beholderlab_consent_revoked</code></td><td>Sito Beholder Lab; titolare Prof. Stefano Lasaponara</td><td>Blocco temporaneo nella scheda se la memoria persistente non riesce a registrare il rifiuto; impedisce di caricare servizi facoltativi nella scheda.</td><td>Stato necessario di sicurezza fail-closed</td><td>sessionStorage</td><td>Fino alla chiusura della scheda/sessione o al ripristino delle preferenze persistenti</td><td>No, se strettamente necessario al controllo fail-closed; il titolare deve confermare</td></tr>
-            <tr><td><code>beholderlab_cookie_consent</code></td><td>Precedente codice Beholder Lab</td><td>Solo migrazione. Non è considerato consenso alle categorie attuali; la migrazione disattiva tutte le categorie facoltative.</td><td>Preferenza legacy</td><td>localStorage</td><td>Letto una volta e rimosso durante la migrazione, se possibile</td><td>Non applicabile; non attribuisce permessi facoltativi</td></tr>
-            <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics (Google)</td><td>Possibili identificatori di misurazione utente/sessione dopo il consenso Analytics. Uso, misurazione avanzata e impostazioni effettive richiedono verifica.</td><td>Analisi facoltativa</td><td>Il tag può impostare cookie di prima parte</td><td>Google documenta due anni come valore predefinito, configurabile dalla proprietà (fino a 25 mesi); i browser possono imporre limiti inferiori; impostazione effettiva da verificare</td><td>Sì, prima del caricamento di Analytics</td></tr>
-            <tr><td>Altri cookie Analytics, se presenti</td><td>Google Analytics (Google)</td><td>Possono variare in base a tag, browser e account; non è stato verificato un inventario attivo esaustivo.</td><td>Analisi facoltativa</td><td>Cookie o memoria analoga del browser</td><td>Non verificata; controllare browser e account</td><td>Sì, prima del caricamento di Analytics</td></tr>
-            <tr><td>Memoria Google Maps, se presente</td><td>Google Maps (Google)</td><td>Memoria o identificativi scelti dal fornitore quando il visitatore carica esplicitamente la mappa.</td><td>Contenuto incorporato facoltativo</td><td>Memoria iframe di terzi</td><td>Variabile; non verificata dal codice del repository</td><td>Sì, prima del caricamento dell’iframe</td></tr>
+            <tr><td><code>beholderlab_consent_v1</code></td><td>Beholder Lab; titolare Prof. Stefano Lasaponara</td><td>Memorizza versione dell’informativa, data e scelte necessarie/Analytics/Maps; non contiene identificativi del visitatore.</td><td>Preferenze necessarie</td><td>localStorage</td><td>Sei mesi di calendario dalla scelta registrata, salvo modifica/cancellazione</td><td>No, per ricordare la scelta privacy dell’utente</td></tr>
+            <tr><td><code>beholderlab_consent_revoked</code></td><td>Beholder Lab</td><td>Stato di rifiuto fail-closed limitato alla scheda se la memoria persistente non riesce a salvare il rifiuto.</td><td>Fallback necessario</td><td>sessionStorage</td><td>Fino alla chiusura della scheda/sessione o al ripristino della memoria persistente</td><td>No, usato solo per mantenere disattivati i servizi facoltativi</td></tr>
+            <tr><td><code>beholderlab_cookie_consent</code></td><td>Precedente codice Beholder Lab</td><td>Solo input per la migrazione. Non concede mai permessi attuali per Analytics o Maps; la migrazione registra entrambi disattivati e rimuove la chiave ove possibile.</td><td>Preferenza legacy</td><td>localStorage</td><td>Letta una volta durante la migrazione e poi rimossa ove la memoria lo consente</td><td>Non applicabile; non attribuisce permessi facoltativi</td></tr>
+            <tr><td><code>_ga</code></td><td>Google Analytics; cookie di prima parte sul sito</td><td>Distingue i visitatori per statistiche aggregate sull’uso del sito.</td><td>Analisi facoltativa</td><td>Cookie</td><td>Sei mesi dalla prima visita; le visite successive non rinnovano la scadenza. I limiti del browser possono ridurla.</td><td>Sì, prima del caricamento di Analytics</td></tr>
+            <tr><td><code>_ga_&lt;container-id&gt;</code></td><td>Google Analytics; cookie di prima parte sul sito</td><td>Mantiene lo stato della sessione Analytics. Il suffisso è generato per la proprietà Analytics.</td><td>Analisi facoltativa</td><td>Cookie</td><td>Sei mesi dalla prima visita; le visite successive non rinnovano la scadenza. I limiti del browser possono ridurla.</td><td>Sì, prima del caricamento di Analytics</td></tr>
+            <tr><td>Cookie/memorie Google Maps (nomi variabili)</td><td>Google Maps; riquadro di terza parte</td><td>Funzioni selezionate dal fornitore quando il visitatore carica espressamente la mappa interattiva.</td><td>Contenuto incorporato facoltativo</td><td>Cookie di terza parte o memoria browser, se impostati da Google</td><td>Dipende dal fornitore/browser; il sito non dichiara una durata fissa</td><td>Sì, prima del caricamento del riquadro</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Le prime due righe sono verificate nel codice del repository. Le righe Google indicano tecnologie potenziali in base ai servizi abilitati e alla documentazione del fornitore, non affermano che ogni elemento sia stato osservato nel browser del sito pubblicato. Test nel browser e impostazioni della proprietà Google devono confermare inventario, eventi di misurazione avanzata e scadenze effettivi. Il titolare deve inoltre documentare base giuridica e accordi con i fornitori nell’informativa privacy.</p>
+      <p>I nomi dei cookie Analytics sono quelli documentati per GA4; il loro uso su questo sito è subordinato al consenso e alla configurazione del tag. L’impostazione della proprietà Google Analytics, confermata dal titolare, è di sei mesi dalla prima visita senza rinnovo alle visite successive. Cookie e memorie esatti impostati dal riquadro Google Maps dipendono da Google e dal browser; il sito non afferma che uno specifico cookie Maps sia osservato o impostato a ogni visita. I log IP di sicurezza lato server di GitHub non sono cookie né localStorage.</p>
     </section>
     <section>
-      <h3>Rifiutare, modificare o revocare le scelte</h3>
-      <p>Seleziona “Rifiuta tutti” o chiudi il primo banner con la X per mantenere disattivati i servizi facoltativi. Usa in qualsiasi momento il controllo persistente <button type="button" class="footer-preferences" data-open-privacy-preferences>Preferenze privacy</button> per modificare separatamente le categorie. La scelta è conservata per sei mesi di calendario. Scorrimento, navigazione o inattività non costituiscono consenso e il sito non ripropone la stessa richiesta prima di sei mesi, salvo modifica sostanziale dell’informativa o impossibilità di leggere la scelta precedente.</p>
-      <p>Alla revoca di Analytics, il sito disattiva ulteriori raccolte, applica il flag di opt-out Analytics di Google, tenta di rimuovere i cookie Analytics di prima parte accessibili per i percorsi/domini applicabili e ricarica la pagina. La cancellazione dei dati locali non revoca cookie controllati esclusivamente da Google né informazioni già inviate a Google. La revoca di Maps rimuove il riquadro, ma non annulla una connessione già avvenuta.</p>
-      <p>Puoi anche cancellare i dati del sito dalle impostazioni del browser. Ciò rimuove le preferenze locali e può far ricomparire il banner alla visita successiva. Le procedure e i nomi variano in base al browser.</p>
+      <h3>Impostazioni privacy di Analytics</h3>
+      <p>Il titolare ha confermato il 13 dicembre 2026 che Google Signals, User-ID, raccolta di dati forniti dall’utente, relativa funzionalità a livello di tag, raccolta granulare di posizione/dispositivo, personalizzazione pubblicitaria in tutte le 307 aree geografiche, Misurazione avanzata, condivisione facoltativa dei dati, contributi a statistiche/modelli aziendali, condivisione per supporto tecnico, raccomandazioni commerciali, collegamenti Google Ads e ulteriori tag collegati sono disattivati. La redazione degli indirizzi email è attiva. La conservazione dei dati utente e degli eventi è di due mesi; il ripristino della scadenza con nuove attività è disattivato. Questa impostazione non riduce necessariamente i report standard aggregati di Google. Il consenso pubblicitario non è contrassegnato automaticamente e dati pubblicitari o di modellazione comportamentale non vengono trasmessi senza il consenso richiesto. I dati diagnostici sono limitati dalla configurazione del consenso del tag. Queste impostazioni dell’account non comportano richieste Analytics prima della scelta affermativa separata.</p>
     </section>
     <section>
-      <h3>Informazioni dei fornitori terzi</h3>
+      <h3>Modifica o revoca del consenso</h3>
+      <p>Quando revochi Analytics, il sito disattiva ulteriori raccolte, applica il flag di opt-out Analytics di Google, tenta di cancellare i cookie Analytics di prima parte accessibili per i percorsi e domini applicabili e ricarica la pagina. Il sito non può cancellare cookie HttpOnly o controllati esclusivamente da Google su un altro dominio. La cancellazione delle memorie del browser non elimina informazioni già inviate a Google. La revoca di Maps rimuove il riquadro e ripristina il segnaposto locale, ma non annulla una connessione già avvenuta.</p>
+      <p>Puoi anche cancellare i dati del sito dalle impostazioni del browser. Ciò elimina le preferenze memorizzate e il banner può ricomparire a una visita successiva. I controlli variano tra browser.</p>
+    </section>
+    <section>
+      <h3>Informazioni dei fornitori</h3>
       <ul>
+        <li><a href="/privacy.html">Informativa privacy Beholder Lab</a></li>
         <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Informativa privacy Google</a></li>
-        <li><a href="https://support.google.com/analytics/answer/6004245" target="_blank" rel="noopener noreferrer">Garanzie e privacy di Google Analytics</a></li>
+        <li><a href="https://support.google.com/analytics/answer/6004245" target="_blank" rel="noopener noreferrer">Garanzie e privacy Google Analytics</a></li>
+        <li><a href="https://support.google.com/analytics/answer/7667196" target="_blank" rel="noopener noreferrer">Conservazione dei dati Google Analytics</a></li>
         <li><a href="https://developers.google.com/analytics/devguides/collection/ga4/cookie-usage" target="_blank" rel="noopener noreferrer">Uso dei cookie Google Analytics</a></li>
         <li><a href="https://developers.google.com/maps/documentation/embed/embedding-map" target="_blank" rel="noopener noreferrer">Documentazione Google Maps Embed</a></li>
-        <li><a href="https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9677876" target="_blank" rel="noopener noreferrer">Linee guida del Garante su cookie e altri strumenti di tracciamento (10 giugno 2021)</a></li>
+        <li><a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9677876" target="_blank" rel="noopener noreferrer">Linee guida del Garante su cookie e altri strumenti di tracciamento (10 giugno 2021)</a></li>
       </ul>
-    </section>
-    <section>
-      <h3>Verifica dell’inventario</h3>
-      <p>Il titolare deve verificare in un browser pulito i cookie Analytics dopo il consenso, la memoria Maps dopo l’attivazione esplicita, il comportamento nei browser attuali, le impostazioni di conservazione e misurazione avanzata di Analytics, i ruoli dei fornitori e le garanzie di trasferimento. Log e cookie lato fornitore su domini terzi non sono interamente visibili al sito e non possono essere censiti in modo esaustivo dal solo codice sorgente.</p>
     </section>
   </article>
 </main>

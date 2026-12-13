@@ -26,7 +26,11 @@ jobs:
         run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Generate photo gallery index
+        run: python3 .github/scripts/build_gallery.py
       - name: Run privacy browser tests
         run: npm run test:privacy
       - name: Run gallery index tests
         run: python3 .github/scripts/test_build_gallery.py
+      - name: Run public-site packaging tests
+        run: python3 .github/scripts/test_package_site.py

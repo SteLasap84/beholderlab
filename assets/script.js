@@ -204,6 +204,8 @@ if (y) y.textContent = new Date().getFullYear();
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
+      cookie_expires: 15552000,
+      cookie_update: false,
       page_location: location.origin + location.pathname,
       page_referrer: location.origin
     });
