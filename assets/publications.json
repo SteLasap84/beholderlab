@@ -1,5 +1,16 @@
 [
   {
+    "authors": "Lo Presti S.",
+    "year": 2026,
+    "title": "Dissociation between spontaneous gaze shifts and the spatial coding of number magnitude: Evidence from four high-resolution eye-tracking experiments.",
+    "venue": "Journal of Experimental Psychology Human Perception and Performance",
+    "doi": "10.1037/xhp0001456",
+    "link": "https://doi.org/10.1037/xhp0001456",
+    "pdf": "",
+    "tech": [],
+    "project": "Miscellaneous"
+  },
+  {
     "authors": "Lo Presti S.; Scuderi, A.; Piga, V.; Lozito, S.; Pinto, M.; Scozia, G.; Lasaponara, S.; Perugini, M., Doricchi, F.",
     "year": 2026,
     "title": "Does the magnitude of numbers cause lateral shifts of spatial attention (also taking into account directional counting habits and the speed of reaction times)?",
@@ -57,8 +68,13 @@
     "doi": "10.1002/pmh.70100",
     "link": "https://doi.org/10.1002/pmh.70100",
     "pdf": "",
-    "tech": ["Behavioural study"],
-    "project": ["Attention", "Miscellaneous"]
+    "tech": [
+      "Behavioural study"
+    ],
+    "project": [
+      "Attention",
+      "Miscellaneous"
+    ]
   },
   {
     "authors": "Campo, C.; Cellucci, F.; Treggiari, G.; Spedicato, G.A.; Lasaponara, S.; Conversi, D.",
