@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
-"""
-scopus_sync.py — Fetch publications from Scopus for a given Author ID
-and merge them into assets/publications.json.
+"""Discover publications in Scopus and verify new records against Crossref."""
 
-Usage:
-    python .github/scripts/scopus_sync.py
-
-Required environment variables:
-    SCOPUS_API_KEY   — Elsevier API key
-    SCOPUS_AUTHOR_ID — Scopus numeric Author ID (e.g. 36437362600)
-    PUBLICATIONS_JSON — path to publications.json (default: assets/publications.json)
-"""
-
+import difflib
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 import json
 import os
 import re
@@ -19,407 +11,282 @@ import sys
 import time
 import unicodedata
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
 
-import requests
-
-# ---------------------------------------------------------------------------
-# Config
-# ---------------------------------------------------------------------------
 API_KEY = os.environ.get("SCOPUS_API_KEY", "")
 AUTHOR_ID = os.environ.get("SCOPUS_AUTHOR_ID", "36437362600")
 PUB_JSON_PATH = Path(os.environ.get("PUBLICATIONS_JSON", "assets/publications.json"))
-
-BASE_URL = "https://api.elsevier.com/content/search/scopus"
+SCOPUS_URL = "https://api.elsevier.com/content/search/scopus"
+CROSSREF_URL = "https://api.crossref.org/works/"
 PAGE_SIZE = 25
-REQUEST_DELAY = 0.5   # seconds between requests (rate limiting)
 MAX_RETRIES = 3
-RETRY_BACKOFF = 2.0   # seconds (doubles on each retry)
 
 
-# ---------------------------------------------------------------------------
-# HTTP helpers
-# ---------------------------------------------------------------------------
-def _get(url: str, params: dict) -> dict:
-    """GET with simple retry/backoff on transient errors."""
-    headers = {
-        "X-ELS-APIKey": API_KEY,
-        "Accept": "application/json",
-    }
-    delay = RETRY_BACKOFF
-    last_err = None
-    for attempt in range(1, MAX_RETRIES + 1):
+def _retry_delay(value, attempt):
+    if value.isdigit():
+        delay = int(value)
+    elif value:
         try:
-            resp = requests.get(url, headers=headers, params=params, timeout=30)
-            if resp.status_code == 200:
-                return resp.json()
-            if resp.status_code in (429, 500, 502, 503, 504):
-                print(f"  [retry {attempt}/{MAX_RETRIES}] HTTP {resp.status_code}, "
-                      f"waiting {delay:.0f}s…")
-                time.sleep(delay)
-                delay *= 2
-                continue
-            resp.raise_for_status()
-        except requests.RequestException as exc:
-            last_err = exc
-            print(f"  [retry {attempt}/{MAX_RETRIES}] Request error: {exc}, "
-                  f"waiting {delay:.0f}s…")
-            time.sleep(delay)
-            delay *= 2
-    raise RuntimeError(
-        f"Failed after {MAX_RETRIES} retries. Last error: {last_err}"
-    )
+            date = parsedate_to_datetime(value)
+            if date.tzinfo is None:
+                date = date.replace(tzinfo=timezone.utc)
+            delay = max((date - datetime.now(timezone.utc)).total_seconds(), 0)
+        except (TypeError, ValueError, OverflowError):
+            delay = 2 ** (attempt + 1)
+    else:
+        delay = 2 ** (attempt + 1)
+    if delay > 300:
+        raise RuntimeError(f"API requested a retry after {delay:.0f}s; retry in a later run")
+    return delay
 
 
-# ---------------------------------------------------------------------------
-# Scopus fetch
-# ---------------------------------------------------------------------------
-def fetch_all_documents() -> list[dict]:
-    """Retrieve all documents for AUTHOR_ID from Scopus, handling pagination."""
-    print(f"Fetching documents for Scopus Author ID: {AUTHOR_ID}")
+def _get(url, params=None, headers=None):
+    if params:
+        url += "?" + urlencode(params)
+    request = Request(url, headers={"Accept": "application/json", **(headers or {})})
+    for attempt in range(MAX_RETRIES):
+        try:
+            with urlopen(request, timeout=30) as response:
+                return json.load(response)
+        except HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == MAX_RETRIES - 1:
+                raise RuntimeError(f"HTTP {exc.code} from {url}") from exc
+            retry_after = exc.headers.get("Retry-After", "") if exc.headers else ""
+            delay = _retry_delay(retry_after, attempt)
+        except (URLError, TimeoutError, OSError) as exc:
+            if attempt == MAX_RETRIES - 1:
+                raise RuntimeError(f"Request failed for {url}: {exc}") from exc
+            delay = 2 ** (attempt + 1)
+        print(f"Retrying {url} in {delay}s", file=sys.stderr)
+        time.sleep(delay)
+    raise RuntimeError(f"Request failed for {url}")
+
+
+def fetch_all_documents():
     docs = []
     start = 0
-
     while True:
-        params = {
+        data = _get(SCOPUS_URL, {
             "query": f"AU-ID({AUTHOR_ID})",
-            "field": (
-                "eid,doi,title,publicationName,coverDate,creator,"
-                "author,citedby-count,subtype"
-            ),
+            "field": "eid,doi,title,coverDate,creator,author",
             "count": PAGE_SIZE,
             "start": start,
             "sort": "-coverDate",
-        }
-        data = _get(BASE_URL, params)
-        results = data.get("search-results", {})
-        entries = results.get("entry", [])
-
-        if not entries:
-            break
-
-        # Check for API-level error
-        if len(entries) == 1 and "error" in entries[0]:
-            print(f"  API error: {entries[0]['error']}")
-            break
-
-        docs.extend(entries)
-        print(f"  Retrieved {len(docs)} docs so far (page start={start})…")
-
-        total_str = results.get("opensearch:totalResults", "0")
-        total = int(total_str) if total_str.isdigit() else 0
-        start += PAGE_SIZE
-
-        if start >= total:
-            break
-
-        time.sleep(REQUEST_DELAY)
-
-    print(f"Total documents fetched from Scopus: {len(docs)}")
-    return docs
-
-
-# ---------------------------------------------------------------------------
-# Mapping Scopus → publication schema
-# ---------------------------------------------------------------------------
-def _extract_authors(entry: dict) -> str:
-    """Build a semicolon-separated authors string from the Scopus entry."""
-    def _clean(value: str) -> str:
-        return re.sub(r"\s+", " ", (value or "").strip())
-
-    def _append_name(names: list[str], value: str):
-        cleaned = _clean(value)
-        if cleaned:
-            names.append(cleaned)
-
-    def _name_from_author_obj(author: dict) -> str:
-        if not isinstance(author, dict):
-            return ""
-
-        preferred = author.get("preferred-name", {})
-        preferred_indexed = ""
-        if isinstance(preferred, dict):
-            preferred_indexed = (
-                preferred.get("ce:indexed-name", "")
-                or preferred.get("indexed-name", "")
-                or preferred.get("authname", "")
-            )
-        elif isinstance(preferred, str):
-            preferred_indexed = preferred
-
-        indexed = _clean(
-            author.get("ce:indexed-name", "")
-            or author.get("indexed-name", "")
-            or author.get("authname", "")
-            or preferred_indexed
-            or author.get("ce:surname", "")
-        )
-        if indexed:
-            return indexed
-
-        surname = _clean(author.get("surname", ""))
-        given = _clean(author.get("given-name", ""))
-        initials = _clean(author.get("initials", ""))
-
-        if surname and initials:
-            return f"{surname}, {initials}"
-        if surname and given:
-            return f"{surname}, {given[0]}."
-        return surname or given
-
-    names: list[str] = []
-
-    # Common Scopus Search shape: {"author": [{...}, {...}]}
-    authors_field = entry.get("author")
-    if isinstance(authors_field, str):
-        split_names = [authors_field]
-        if ";" in authors_field:
-            split_names = [part.strip() for part in authors_field.split(";")]
-        elif "," in authors_field:
-            comma_parts = [part.strip() for part in authors_field.split(",")]
-            initials_tail = re.compile(r".+\s+[A-Z](?:\.[A-Z])*\.?$")
-            if len(comma_parts) > 1 and all(initials_tail.match(p) for p in comma_parts):
-                split_names = comma_parts
-        for name in split_names:
-            _append_name(names, name)
-    if isinstance(authors_field, dict):
-        authors_field = [authors_field]
-    if isinstance(authors_field, list):
-        for author in authors_field:
-            name = _name_from_author_obj(author)
-            _append_name(names, name)
-
-    # Alternate shape: {"authors": {"author": [{...}]}}
-    if not names:
-        nested_authors = entry.get("authors", {})
-        if isinstance(nested_authors, list):
-            for author in nested_authors:
-                if isinstance(author, str):
-                    _append_name(names, author)
-                else:
-                    _append_name(names, _name_from_author_obj(author))
-        if isinstance(nested_authors, dict):
-            nested_list = nested_authors.get("author")
-            if isinstance(nested_list, str):
-                _append_name(names, nested_list)
-            if isinstance(nested_list, dict):
-                nested_list = [nested_list]
-            if isinstance(nested_list, list):
-                for author in nested_list:
-                    if isinstance(author, str):
-                        _append_name(names, author)
-                    else:
-                        _append_name(names, _name_from_author_obj(author))
-
-    # De-duplicate while preserving order
-    deduped_names = list(dict.fromkeys(names))
-    if deduped_names:
-        return "; ".join(deduped_names)
-
-    # Fallback: Scopus creator field (string in most responses)
-    creator = entry.get("dc:creator", "")
-    if isinstance(creator, str):
-        return _clean(creator)
-    if isinstance(creator, list):
-        cleaned = [_clean(c) for c in creator if isinstance(c, str) and _clean(c)]
-        if cleaned:
-            return "; ".join(cleaned)
-    return ""
-
-
-def _extract_year(entry: dict) -> int | None:
-    """Extract publication year from coverDate (YYYY-MM-DD)."""
-    cover = entry.get("coverDate", "") or entry.get("prism:coverDate", "")
-    if cover and len(cover) >= 4:
+        }, {"X-ELS-APIKey": API_KEY})
+        results = data.get("search-results")
+        if not isinstance(results, dict):
+            raise ValueError("Invalid Scopus search response")
         try:
-            return int(cover[:4])
-        except ValueError:
-            pass
-    return None
+            total = int(results["opensearch:totalResults"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("Missing or invalid Scopus result count") from exc
+        entries = results.get("entry", [])
+        if total == 0 and entries == [{"error": "Result set was empty"}]:
+            return docs
+        if not isinstance(entries, list) or any(not isinstance(e, dict) or "error" in e for e in entries):
+            raise ValueError(f"Scopus search returned an error: {entries}")
+        if total < 0 or (start < total and not entries):
+            raise ValueError("Incomplete Scopus search response")
+        docs.extend(entries)
+        start += len(entries)
+        if start >= total:
+            return docs
+        time.sleep(0.5)
 
 
-def _extract_doi(entry: dict) -> str:
-    """Extract and normalise DOI."""
-    doi = entry.get("prism:doi", "") or entry.get("dc:identifier", "")
-    if doi.upper().startswith("DOI:"):
-        doi = doi[4:]
-    return doi.strip()
+def _norm_doi(doi):
+    doi = doi.strip()
+    doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", doi, flags=re.I)
+    return doi.strip().lower()
 
 
-def _extract_eid(entry: dict) -> str:
-    return entry.get("eid", "").strip()
+def _norm_title(title):
+    title = unicodedata.normalize("NFKD", title.casefold())
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", title)).strip()
 
 
-def scopus_to_pub(entry: dict) -> dict:
-    """Map a Scopus search entry to the publications.json schema."""
+def _extract_year(entry):
+    value = entry.get("prism:coverDate", "") or entry.get("coverDate", "")
+    return int(value[:4]) if isinstance(value, str) and re.match(r"^\d{4}", value) else None
+
+
+def _extract_doi(entry):
+    return _norm_doi(entry.get("prism:doi", ""))
+
+
+def _title_year(pub):
+    title = _norm_title(pub.get("title", ""))
+    year = pub.get("year")
+    return (title, year) if title and year else None
+
+
+def validate_publications(pubs):
+    if not isinstance(pubs, list):
+        raise ValueError("Publications must be a JSON array")
+    dois, titles = set(), set()
+    for pub in pubs:
+        if not isinstance(pub, dict):
+            raise ValueError("Publication must be an object")
+        for field in ("title", "authors"):
+            if not isinstance(pub.get(field), str) or not pub[field].strip():
+                raise ValueError(f"Missing publication {field}")
+        if not isinstance(pub.get("year"), int) or isinstance(pub["year"], bool):
+            raise ValueError(f"Invalid year: {pub['title']}")
+        doi = _norm_doi(pub.get("doi", ""))
+        title_year = _title_year(pub)
+        if doi and doi in dois:
+            raise ValueError(f"Duplicate DOI: {doi}")
+        if title_year in titles:
+            raise ValueError(f"Duplicate title/year: {pub['title']}")
+        if doi:
+            dois.add(doi)
+        titles.add(title_year)
+
+
+def crossref_to_pub(entry):
     doi = _extract_doi(entry)
-    link = f"https://doi.org/{doi}" if doi else entry.get("prism:url", "")
+    scopus_title = entry.get("dc:title", "")
+    if not re.fullmatch(r"10\.\d{4,9}/\S+", doi) or not isinstance(scopus_title, str) or not scopus_title.strip():
+        raise ValueError(f"Scopus record missing DOI or title: {entry.get('eid', '?')}")
+    data = _get(CROSSREF_URL + quote(doi, safe="/"))
+    work = data.get("message")
+    if not isinstance(work, dict) or _norm_doi(work.get("DOI", "")) != doi:
+        raise ValueError(f"Crossref DOI mismatch: {doi}")
+    titles = work.get("title")
+    venues = work.get("container-title")
+    authors = work.get("author")
+    if not isinstance(titles, list) or not titles or not isinstance(titles[0], str) or not titles[0].strip():
+        raise ValueError(f"Crossref title missing: {doi}")
+    if difflib.SequenceMatcher(None, _norm_title(scopus_title), _norm_title(titles[0])).ratio() < 0.9:
+        raise ValueError(f"Scopus/Crossref title mismatch: {doi}")
+    if not isinstance(venues, list) or not venues or not isinstance(venues[0], str) or not venues[0].strip():
+        raise ValueError(f"Crossref venue missing: {doi}")
+    if not isinstance(authors, list) or not authors:
+        raise ValueError(f"Crossref authors missing: {doi}")
+    names = []
+    target_found = False
+    for author in authors:
+        if not isinstance(author, dict):
+            raise ValueError(f"Invalid Crossref author: {doi}")
+        family = author.get("family", "")
+        given = author.get("given", "")
+        if not isinstance(family, str) or not family.strip() or not isinstance(given, str) or not given.strip():
+            raise ValueError(f"Incomplete Crossref author: {doi}")
+        family, given = family.strip(), given.strip()
+        if family.casefold() == "lasaponara" and re.match(r"^stefano\b", given, re.I):
+            target_found = True
+        names.append(f"{family}, {given}")
+    if not target_found:
+        raise ValueError(f"Stefano Lasaponara not verified by Crossref: {doi}")
+    creator = entry.get("dc:creator", "")
+    first_family = authors[0]["family"]
+    if creator and (not isinstance(creator, str) or
+                    not _norm_title(creator).startswith(_norm_title(first_family))):
+        raise ValueError(f"Scopus/Crossref first author mismatch: {doi}")
+    scopus_authors = entry.get("author", [])
+    if isinstance(scopus_authors, dict):
+        scopus_authors = [scopus_authors]
+    if not isinstance(scopus_authors, list):
+        raise ValueError(f"Invalid Scopus authors: {doi}")
+    crossref_families = [_norm_title(author["family"]) for author in authors]
+    position = 0
+    for author in scopus_authors:
+        if not isinstance(author, dict):
+            raise ValueError(f"Invalid Scopus author: {doi}")
+        family = author.get("surname") or author.get("ce:surname") or ""
+        if not family:
+            family = (author.get("authname") or author.get("ce:indexed-name") or "").split(",")[0]
+        family = _norm_title(family)
+        if not family or family not in crossref_families[position:]:
+            raise ValueError(f"Scopus/Crossref author mismatch: {doi}")
+        position = crossref_families.index(family, position) + 1
+    year = None
+    for field in ("published-online", "published", "issued", "published-print"):
+        date = work.get(field, {})
+        try:
+            year = date["date-parts"][0][0]
+        except (KeyError, TypeError, IndexError):
+            continue
+        if isinstance(year, int) and not isinstance(year, bool) and 1800 <= year <= 2100:
+            break
+        year = None
+    if year is None:
+        raise ValueError(f"Crossref year missing: {doi}")
+    scopus_year = _extract_year(entry)
+    if scopus_year is not None:
+        crossref_years = set()
+        for field in ("published-online", "published", "issued", "published-print"):
+            try:
+                date_year = work[field]["date-parts"][0][0]
+            except (KeyError, TypeError, IndexError):
+                continue
+            if isinstance(date_year, int) and not isinstance(date_year, bool):
+                crossref_years.add(date_year)
+        if scopus_year not in crossref_years:
+            raise ValueError(f"Scopus/Crossref year mismatch: {doi}")
     return {
-        "authors": _extract_authors(entry),
-        "year": _extract_year(entry),
-        "title": entry.get("dc:title", "").strip(),
-        "venue": (entry.get("prism:publicationName", "") or "").strip(),
+        "authors": "; ".join(names),
+        "year": year,
+        "title": titles[0].strip(),
+        "venue": venues[0].strip(),
         "doi": doi,
-        "link": link,
+        "link": f"https://doi.org/{doi}",
         "pdf": "",
         "tech": [],
         "project": "Miscellaneous",
-        "_eid": _extract_eid(entry),   # internal; stripped before writing
     }
 
 
-# ---------------------------------------------------------------------------
-# De-duplication keys
-# ---------------------------------------------------------------------------
-def _norm_doi(doi: str) -> str:
-    return doi.lower().strip().lstrip("https://doi.org/").lstrip("http://doi.org/")
-
-
-def _norm_title(title: str) -> str:
-    """Lowercase, remove punctuation & extra spaces for fuzzy matching."""
-    s = title.lower()
-    s = unicodedata.normalize("NFD", s)
-    s = re.sub(r"[^\w\s]", " ", s)
-    s = re.sub(r"\s+", " ", s).strip()
-    return s
-
-
-def make_keys(pub: dict) -> tuple[str, str, str]:
-    """Return (doi_key, eid_key, title_year_key) for a publication."""
-    doi_key = _norm_doi(pub.get("doi", ""))
-    eid_key = pub.get("_eid", "").strip()
-    title_key = _norm_title(pub.get("title", ""))
-    year = str(pub.get("year", ""))
-    title_year_key = f"{title_key}|{year}"
-    return doi_key, eid_key, title_year_key
-
-
-# ---------------------------------------------------------------------------
-# Merge logic
-# ---------------------------------------------------------------------------
-def merge_publications(existing: list[dict], new_from_scopus: list[dict]) -> tuple[list[dict], int]:
-    """
-    Merge new_from_scopus into existing list.
-    Returns (merged_list, count_added).
-    Existing entries are never overwritten (tech/project preserved).
-    """
-    # Build lookup sets from existing entries
-    existing_dois: set[str] = set()
-    existing_eids: set[str] = set()
-    existing_title_years: set[str] = set()
-
-    for pub in existing:
-        doi_k, eid_k, ty_k = make_keys(pub)
-        if doi_k:
-            existing_dois.add(doi_k)
-        if eid_k:
-            existing_eids.add(eid_k)
-        if ty_k.strip("|"):
-            existing_title_years.add(ty_k)
-
+def merge_publications(existing, entries):
+    validate_publications(existing)
+    merged = list(existing)
+    dois = {_norm_doi(pub.get("doi", "")) for pub in existing}
+    titles = {_title_year(pub): _norm_doi(pub.get("doi", "")) for pub in existing}
     added = 0
-    merged = list(existing)  # start with all existing
-
-    for pub in new_from_scopus:
-        doi_k, eid_k, ty_k = make_keys(pub)
-
-        # Check for duplicates
-        is_dup = False
-        if doi_k and doi_k in existing_dois:
-            is_dup = True
-        elif eid_k and eid_k in existing_eids:
-            is_dup = True
-        elif ty_k.strip("|") and ty_k in existing_title_years:
-            is_dup = True
-
-        if is_dup:
+    for entry in entries:
+        doi = _extract_doi(entry)
+        title_year = _title_year({"title": entry.get("dc:title", ""), "year": _extract_year(entry)})
+        if doi and doi in dois:
             continue
-
-        # Strip internal _eid before adding
-        clean = {k: v for k, v in pub.items() if k != "_eid"}
-        merged.append(clean)
+        if title_year and title_year in titles:
+            if not doi or not titles[title_year] or doi != titles[title_year]:
+                raise ValueError(f"Conflicting DOIs for title: {entry.get('dc:title')}")
+            continue
+        pub = crossref_to_pub(entry)
+        # Crossref's online year may differ from Scopus's print year.
+        if _norm_doi(pub["doi"]) in dois:
+            continue
+        if _title_year(pub) in titles:
+            if not titles[_title_year(pub)] or titles[_title_year(pub)] != doi:
+                raise ValueError(f"Conflicting DOIs for title: {pub['title']}")
+            continue
+        merged.append(pub)
+        dois.add(_norm_doi(pub["doi"]))
+        titles[_title_year(pub)] = _norm_doi(pub["doi"])
         added += 1
-
-        # Update lookup sets
-        if doi_k:
-            existing_dois.add(doi_k)
-        if eid_k:
-            existing_eids.add(eid_k)
-        if ty_k.strip("|"):
-            existing_title_years.add(ty_k)
-
-        print(f"  + Adding: {clean.get('year', '?')} — {clean.get('title', '')[:80]}")
-
+        print(f"Adding: {pub['year']} — {pub['title']}")
+    validate_publications(merged)
     return merged, added
 
 
-def sort_publications(pubs: list[dict]) -> list[dict]:
-    """Sort by year descending (None/0 last), then title ascending."""
-    def sort_key(p):
-        year = p.get("year")
-        # None or 0 → sort last (use a large positive sentinel after negating)
-        if year:
-            y = -year
-        else:
-            y = 9999
-        title = (p.get("title") or "").lower()
-        return (y, title)
-    return sorted(pubs, key=sort_key)
-
-
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
 def main():
     if not API_KEY:
-        print("ERROR: SCOPUS_API_KEY environment variable is not set.", file=sys.stderr)
-        sys.exit(1)
-
-    # Load existing publications
-    if PUB_JSON_PATH.exists():
-        with open(PUB_JSON_PATH, encoding="utf-8") as f:
-            existing = json.load(f)
-        print(f"Loaded {len(existing)} existing publications from {PUB_JSON_PATH}")
-    else:
-        existing = []
-        print(f"No existing file at {PUB_JSON_PATH}; starting fresh.")
-
-    # Fetch from Scopus
-    raw_docs = fetch_all_documents()
-    scopus_pubs = [scopus_to_pub(d) for d in raw_docs]
-
-    # Merge
-    merged, added = merge_publications(existing, scopus_pubs)
-    print(f"\nMerge complete: {added} new publication(s) added, "
-          f"{len(existing)} existing entries preserved.")
-
-    if added == 0:
-        print("No updates — publications.json unchanged.")
-        # Write an env file hint for the workflow
-        _set_output("ADDED_COUNT", "0")
-        return
-
-    # Sort
-    sorted_pubs = sort_publications(merged)
-
-    # Write back
-    with open(PUB_JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump(sorted_pubs, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    print(f"Written {len(sorted_pubs)} publications to {PUB_JSON_PATH}")
-
-    _set_output("ADDED_COUNT", str(added))
-
-
-def _set_output(name: str, value: str):
-    """Write a GitHub Actions output variable if GITHUB_OUTPUT is set."""
-    gh_out = os.environ.get("GITHUB_OUTPUT")
-    if gh_out:
-        with open(gh_out, "a") as fh:
-            fh.write(f"{name}={value}\n")
-    # If GITHUB_OUTPUT is not set we are running outside GitHub Actions (e.g.
-    # local testing); just print the value for visibility.
-    else:
-        print(f"[local] output {name}={value}")
+        raise ValueError("SCOPUS_API_KEY environment variable is not set")
+    with PUB_JSON_PATH.open(encoding="utf-8") as file:
+        existing = json.load(file)
+    merged, added = merge_publications(existing, fetch_all_documents())
+    if added:
+        merged.sort(key=lambda pub: (-pub["year"], pub["title"].lower()))
+        with PUB_JSON_PATH.open("w", encoding="utf-8") as file:
+            json.dump(merged, file, ensure_ascii=False, indent=2)
+            file.write("\n")
+    print(f"{added} new publication(s)")
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as file:
+            file.write(f"ADDED_COUNT={added}\n")
 
 
 if __name__ == "__main__":

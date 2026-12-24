@@ -28,7 +28,7 @@ The contact page includes a static form with `data-netlify="true"`. It will work
 ## Editing content
 - Update text in the HTML files (Home, People, Research, Publications, Media, Contact).
 - Replace `/assets/logo-placeholder.svg` with your real logo and update `<img>` if needed.
-- Add publications in `publications.html` under `<ul class="publist">`.
+- Edit publication data and manual classifications in `assets/publications.json`.
 
 ## Photo gallery
 
@@ -60,9 +60,29 @@ An automated workflow keeps `assets/publications.json` up-to-date by querying th
 
 ### What it does
 1. Fetches all publications for the configured Scopus Author ID (`36437362600`).
-2. Merges new entries into `assets/publications.json` without overwriting manually curated `tech`/`project` fields.
-3. Opens (or updates) a pull request titled **"chore(publications): sync from Scopus"** when new publications are found.
-4. Does nothing if there are no new publications.
+2. Checks each new DOI, title, ordered authors (including Stefano Lasaponara), venue
+   and publication year against Crossref. Conflicting Scopus/Crossref years stop
+   the run unless Scopus matches one of Crossref's publication dates.
+   The Scopus API key is never sent to Crossref.
+   Missing or conflicting metadata and API errors fail the run rather than publish
+   a partial result; the next scheduled run retries. Crossref's author list is
+   compared with the Scopus author information when available, but no API can
+   independently guarantee that the publisher supplied a complete list.
+3. Preserves existing entries, including manually curated `tech`, `project` and
+   PDF links, and rejects duplicate DOIs or title/year combinations.
+4. Runs the Python and privacy regression tests, then pushes only
+   `assets/publications.json` to `main` if it changed.
+5. Explicitly calls the Pages workflow for the resulting commit, even if there
+   were no additions, so a failed deployment can be retried on the next run.
+
+The workflow requires `GITHUB_TOKEN` to have contents write access to `main`.
+Branch protection or rulesets that prohibit this push must permit the workflow
+actor; this workflow does not bypass them. GitHub Pages must use Actions and the
+`github-pages` environment must allow `main` without required reviewers or other
+manual deployment gates. Repository Actions approval policies can still require
+approval independently of workflow configuration. Check failed or pending runs
+in the Actions tab; the workflow deliberately does not silently skip records
+that cannot be verified.
 
 ### Required secret
 Add the following secret under **Settings → Secrets and variables → Actions → New repository secret**:
@@ -78,7 +98,8 @@ The workflow runs **every Monday at 01:00 UTC** (cron: `0 1 * * 1`).
 1. Go to **Actions** → **Scopus publications sync**.
 2. Click **Run workflow** → **Run workflow**.
 
-The workflow will run immediately and open a PR if new publications are found.
+Select `main`; the workflow will test, update and deploy the site. A run on
+another branch does not sync or deploy.
 
 ## Developer notes
 - The site is static HTML/CSS/JS; the Pages workflow generates the gallery index.

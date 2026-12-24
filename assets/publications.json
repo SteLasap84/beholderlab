@@ -1,6 +1,17 @@
 [
   {
-    "authors": "Lo Presti S.; Scuderi, A.; Piga, V.; Lozito, S.; Pinto, M.; Scozia, G.; Lasaponara, S.; Perugini, M., Doricchi, F.",
+    "authors": "Lo Presti, S.; Mauti, M.; Lozito, S.; Piga, V.; Scuderi, A.; Martelli, M.; Lasaponara, S.; Doricchi, F.",
+    "year": 2026,
+    "title": "Dissociation between spontaneous gaze shifts and the spatial coding of number magnitude: Evidence from four high-resolution eye-tracking experiments.",
+    "venue": "Journal of Experimental Psychology: Human Perception and Performance",
+    "doi": "10.1037/xhp0001456",
+    "link": "https://doi.org/10.1037/xhp0001456",
+    "pdf": "",
+    "tech": ["Behavioural study"],
+    "project": "Spatial representation of number/time magnitudes"
+  },
+  {
+    "authors": "Lo Presti, S.; Scuderi, A.; Piga, V.; Lozito, S.; Pinto, M.; Scozia, G.; Lasaponara, S.; Perugini, M.; Doricchi, F.",
     "year": 2026,
     "title": "Does the magnitude of numbers cause lateral shifts of spatial attention (also taking into account directional counting habits and the speed of reaction times)?",
     "venue": "Journal of Experimental Psychology General",
@@ -101,7 +112,7 @@
     "project": "Belief"
   },
   {
-    "authors": "Lasaponara S.; Pinto M.; Lozito S.; Scozia G.; Pellegrino M.; Presti S.L.; Gazzitano S.; Giove F.; Doricchi F.",
+    "authors": "Lasaponara S.; Pinto M.; Lozito S.; Scozia G.; Pellegrino M.; Lo Presti S.; Gazzitano S.; Giove F.; Doricchi F.",
     "year": 2025,
     "title": "Changes in Brain Functional Connectivity Underlying the Space–Number Association",
     "venue": "Journal of Cognitive Neuroscience",
@@ -127,7 +138,7 @@
     "project": "Miscellaneous"
   },
   {
-    "authors": "Scarpelli S.; Spinoni M.; Gorgoni M.; Lasaponara S.; Ciolli P.; Rech F.; Di Muzio M.; Med C.; Benedetti I.P.; Grano C.; De Gennaro L.",
+    "authors": "Scarpelli S.; Spinoni M.; Gorgoni M.; Lasaponara S.; Ciolli P.; Rech F.; Di Muzio M.; Med C.; Di Pasquale Benedetti I.; Grano C.; De Gennaro L.",
     "year": 2025,
     "title": "Dreams and Nightmares in Early Pregnancy: A Comparative Study with a Control Group",
     "venue": "Nature and Science of Sleep",
@@ -171,7 +182,7 @@
     "project": "Attention"
   },
   {
-    "authors": "Pellegrino, M.; Ortame, L.; Glicksohn, J.; Paoletti, P.; Marson, F.; Lasaponara, S.; Romano, M.S.; Doricchi, F.; Carducci, F.; Dotan Ben-Soussan, T.",
+    "authors": "Pellegrino, M.; Ortame, L.; Glicksohn, J.; Paoletti, P.; Marson, F.; Lasaponara, S.; Romano, M.S.; Doricchi, F.; Carducci, F.; Ben-Soussan, T.D.",
     "year": 2025,
     "title": "Meditation-Like States of Attention and Time Perception: Longer Productions in Deeper and More Embodied States",
     "venue": "Timing & Time Perception",
