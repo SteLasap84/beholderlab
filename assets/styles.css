@@ -1032,6 +1032,7 @@ body{
 .news-poster{ display:block; }
 .news-poster img.home-news-image,.news-card .news-poster img{ object-fit:contain; object-position:center; display:block; }
 .news-card .news-poster img{ height:15rem; background:#10141e; }
+.news-card .news-poster img[src="/assets/ewcn-2027.webp"]{ height:auto; object-fit:cover; object-position:top; }
 .news-card img.archive-image:not(.news-poster img){ height:auto; }
 .project-grid .project-card:only-child{ grid-column:1/-1; }
 .project-card :first-child{margin-top:0;}
