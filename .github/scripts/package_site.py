@@ -12,6 +12,7 @@ PUBLIC_FILES = (
     "people.html",
     "research.html",
     "publications.html",
+    "news.html",
     "media.html",
     "photo-gallery.html",
     "contact.html",

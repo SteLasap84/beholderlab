@@ -104,3 +104,23 @@ another branch does not sync or deploy.
 ## Developer notes
 - The site is static HTML/CSS/JS; the Pages workflow generates the gallery index.
 - If you later want a CMS, consider moving to Netlify and wiring Netlify CMS.
+
+## Research and news content maintenance
+
+The four macro-level research areas are maintained in `assets/research-areas.json`.
+Their `id` values are stable homepage anchors and must match links such as
+`research.html#beliefs-metacognition`.
+
+News items are maintained in `assets/news.json`. Add a verified `date` as
+`YYYY-MM-DD`, a category, title, description and optional local image/link.
+The homepage and News Archive should use this file as their shared source.
+
+Funded projects are maintained in `assets/funded-projects.json`. Publish entries
+only when the title, funder, dates or role and project status have been verified.
+Unknown optional fields should be omitted rather than represented by placeholders.
+
+The featured PNAS publication is configured in
+`assets/featured-publication.json` by DOI. This selection is independent of the
+publication synchronization workflow, which updates `assets/publications.json`.
+Keep the PNAS DOI stable and do not add a PDF unless a verified, lawfully
+available local or publisher PDF exists.

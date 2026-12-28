@@ -9,6 +9,7 @@ const pages = [
   '/media.html',
   '/photo-gallery.html',
   '/contact.html',
+  '/news.html',
   '/privacy.html',
   '/cookies.html'
 ];
@@ -319,6 +320,40 @@ test('navigation, publication and gallery content, animation and preferences rem
   await expect(dialog).toHaveAttribute('aria-modal', 'true');
   await page.keyboard.press('Escape');
   await expect(dialog).not.toHaveAttribute('open', '');
+  expect(requests).toEqual([]);
+});
+
+test('redesign pages have no horizontal overflow at desktop and mobile widths', async ({ page }) => {
+  await mockThirdParties(page, []);
+  for (const path of ['/index.html', '/research.html', '/news.html']) {
+    await page.goto(path);
+    for (const width of [1280, 768, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBeTruthy();
+    }
+  }
+  await page.goto('/index.html');
+  await page.locator('#featured-publication-root').scrollIntoViewIfNeeded();
+  await expect(page.locator('#featured-publication-root img')).toHaveJSProperty('complete', true);
+  await expect.poll(() => page.locator('#featured-publication-root img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('homepage and research redesign use local JSON and resolve research anchors', async ({ page }) => {
+  const requests = [];
+  await mockThirdParties(page, requests);
+  await page.goto('/index.html');
+  await expect(page.getByRole('heading', { name: 'How does the human mind construct reality?' })).toBeVisible();
+  await expect(page.locator('#research-overview .research-card')).toHaveCount(4);
+  await expect(page.locator('#featured-publication-root img')).toHaveAttribute('src', '/assets/featuredPNAS.webp');
+  await expect(page.locator('#latest-news .news-card')).toHaveCount(3);
+  await page.locator('#research-overview a[href="/research.html#beliefs-metacognition"]').click();
+  await expect(page).toHaveURL(/research\.html#beliefs-metacognition$/);
+  await expect(page.locator('.research-full .research-card')).toHaveCount(4);
+  await expect(page.locator('#funded-projects-root')).toContainText('No funded project details');
+  await expect(page.locator('#methods-technologies')).toBeVisible();
+  await page.goto('/news.html');
+  await expect(page.locator('.news-year')).toHaveCount(2);
+  await expect(page.locator('#news-archive .news-card')).toHaveCount(5);
   expect(requests).toEqual([]);
 });
 
