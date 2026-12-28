@@ -620,7 +620,7 @@ body{
 .gallery-viewer button[hidden]{ display:none; }
 
 /* Editorial homepage and research layouts */
-.hero h1{ margin:.25rem 0 .15rem; max-width:18ch; font-size:clamp(2.1rem,5vw,4.2rem); line-height:1.05; }
+.hero h1{ margin:.25rem 0 .15rem; max-width:32ch; font-size:clamp(1.45rem,2.7vw,2rem); line-height:1.2; }
 .hero-affiliation{ margin:.15rem 0 .25rem !important; font-size:.9rem; }
 .hero-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:.65rem; }
 .btn-secondary{ background:transparent; }
@@ -674,7 +674,7 @@ body{
 @media (max-width:640px){
   .container{ width:min(92%,1100px); }
   .hero{ min-height:0; padding:3rem 0 2.2rem; }
-  .hero h1{ font-size:2.25rem; }
+  .hero h1{ font-size:1.45rem; }
   .hero-actions{ display:grid; width:100%; }
   .hero-actions .btn{ width:100%; text-align:center; }
   .section-heading{ align-items:start; flex-direction:column; }
@@ -1005,3 +1005,21 @@ body{
 .policy-table th{color:var(--accent)}
 .policy-language-links{display:flex;gap:1rem;flex-wrap:wrap}
 .policy-language-links a{color:var(--accent-link)}
+
+/* Compact home layout, original single-card carousels. */
+.hero-inner{ width:100%; padding-inline:1rem; box-sizing:border-box; }
+.hero{ min-height:0; padding:2.5rem 0 2rem; }
+.hero-inner{ gap:.7rem; }
+.hero p{ margin:0 auto .65rem; }
+.hero + .cards{ margin:1.25rem 0 2rem; }
+.lp-controls{ display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin:.5rem 0 0; }
+.lp-controls .lp-dots{ margin:0; }
+.lp-dots[hidden],.lp-pause[hidden]{display:none;}
+.lp-pause{ color:var(--muted); background:none; border:1px solid var(--card-border); border-radius:.4rem; cursor:pointer; padding:.3rem .6rem; font:inherit; font-size:.8rem; }
+.lp-pause:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.lp-dot{ position:relative; }
+.lp-dot::before{content:"";position:absolute;inset:-6px;}
+#latest-pub-card,#latest-news-card{ min-height:10.5rem; }
+.home-news-item.with-image{ display:grid; grid-template-columns: minmax(100px,160px) minmax(0,1fr); align-items:center; gap:1.2rem; }
+.home-news-image{ width:100%; height:145px; object-fit:cover; object-position:center 25%; border-radius:.65rem; }
+@media (max-width:560px){ .home-news-item.with-image{ grid-template-columns:1fr; gap:.75rem; } .home-news-image{ width: min(100%,180px); height:145px; } .hero{padding:2rem 0 1.6rem;} }

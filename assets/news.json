@@ -3,7 +3,7 @@
     "date": "2026-11-20",
     "category": "Conferences",
     "title": "The Beholder Lab team invited to Credition",
-    "description": "The team attends Credition: Beliefs and the Process of Believing in Rome, presenting work on belief dynamics, egocentric and allocentric updating, and fake-news learning.",
+    "description": "The Beholder Lab team was invited to Credition: Beliefs and the Process of Believing in Rome (20–22 November 2026), with presentations on belief dynamics, egocentric and allocentric belief updating, and fake-news learning.",
     "link": "https://credition.uni-graz.at/en/credition/latest-news/",
     "linkText": "About the conference",
     "image": "/assets/credition.png"
@@ -42,6 +42,8 @@
     "description": "Martin Motylicki won the competitive selection for the PhD programme in Behavioural Neuroscience and officially joined Beholder Lab.",
     "link": "/people.html",
     "linkText": "Meet the team",
-    "image": ""
+    "image": "/assets/Martin.jpg",
+    "imageAlt": "Martin Motylicki, PhD student",
+    "homepagePinned": true
   }
 ]
