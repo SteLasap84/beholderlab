@@ -1,0 +1,47 @@
+[
+  {
+    "date": "2026-11-20",
+    "category": "Conferences",
+    "title": "The Beholder Lab team invited to Credition",
+    "description": "The team attends Credition: Beliefs and the Process of Believing in Rome, presenting work on belief dynamics, egocentric and allocentric updating, and fake-news learning.",
+    "link": "https://credition.uni-graz.at/en/credition/latest-news/",
+    "linkText": "About the conference",
+    "image": "/assets/credition.png"
+  },
+  {
+    "date": "2026-05-05",
+    "category": "Media Coverage",
+    "title": "Beholder Lab appears on Di Buon Mattino",
+    "description": "TV2000 interview on the PNAS study, misinformation and belief updating.",
+    "link": "https://www.youtube.com/watch?v=zCMtXsY5Aw8",
+    "linkText": "Watch the interview",
+    "image": "/assets/dibuonmattinointerview.png"
+  },
+  {
+    "date": "2026-04-24",
+    "category": "Media Coverage",
+    "title": "Beholder Lab interviewed by Giornale Radio",
+    "description": "Radio interview about the PNAS study on fake news, belief-consistent learning and pupillary responses.",
+    "link": "https://giornaleradio.fm/puntate/tutti-ne-parlano-di-venerdi-24-aprile-2026/",
+    "linkText": "Listen or read about the interview",
+    "image": "/assets/gioradio.jpg"
+  },
+  {
+    "date": "2026-04-17",
+    "category": "Media Coverage",
+    "title": "PNAS fake-news study covered by Italian media",
+    "description": "Corriere della Sera, la Repubblica and ANSA reported the study of pupillary responses and belief-consistent learning.",
+    "link": "/media.html",
+    "linkText": "View press coverage",
+    "image": "/assets/Press.png"
+  },
+  {
+    "date": null,
+    "category": "Lab News",
+    "title": "Martin Motylicki joins the lab as a PhD student",
+    "description": "Martin Motylicki won the competitive selection for the PhD programme in Behavioural Neuroscience and officially joined Beholder Lab.",
+    "link": "/people.html",
+    "linkText": "Meet the team",
+    "image": ""
+  }
+]
