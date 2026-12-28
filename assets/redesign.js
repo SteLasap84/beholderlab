@@ -181,22 +181,32 @@
     }
   }
 
+  function newsImage(item, archive = false) {
+    const local = path => typeof path === 'string' && /^\/assets\/[a-zA-Z0-9_.-]+$/.test(path);
+    if (!local(item.image)) return '';
+    const poster = local(item.poster);
+    const image = '<img class="' + (archive ? 'archive-image' : 'home-news-image') +
+      '" src="' + esc(item.image) + '" alt="' + esc(item.imageAlt || '') + '" loading="lazy">';
+    return poster ? '<a class="news-poster" href="' + esc(item.poster) +
+      '" aria-label="View full workshop poster" target="_blank" rel="noopener noreferrer">' + image + '</a>' : image;
+  }
+
   async function renderHomeNews(root) {
     try {
       const items = await json('/assets/news.json');
       // Keep old media coverage in the archive; show genuine lab updates here.
-      // An undated update may be explicitly pinned by the owner without inventing a date.
+      // An undated update may be explicitly included by the owner without inventing a date.
       const current = items.filter(item => item.category !== 'Media Coverage' && (item.date || item.homepagePinned))
-        .sort((a, b) => Number(Boolean(b.homepagePinned)) - Number(Boolean(a.homepagePinned)) || String(b.date || '').localeCompare(String(a.date || '')))
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
         .slice(0, 3);
       carousel(root, document.getElementById('ln-dots'), document.getElementById('ln-pause'), current, item => {
         const link = safeUrl(item.link);
-        const date = item.date ? new Date(item.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-        const image = typeof item.image === 'string' && item.image.startsWith('/assets/') && !item.image.includes('..') ? item.image : '';
+        const date = item.dateLabel || (item.date ? new Date(item.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
+        const image = newsImage(item);
         const external = link && new URL(link).origin !== location.origin;
         const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
         return '<div class="home-news-item' + (image ? ' with-image' : '') + '">' +
-          (image ? '<img class="home-news-image" src="' + esc(image) + '" alt="' + esc(item.imageAlt || '') + '">' : '') +
+          image +
           '<div><p class="lp-meta">' + esc(item.category) + (date ? ' • ' + esc(date) : '') + '</p>' +
           '<p class="lp-title">' + (link ? '<a href="' + esc(link) + '"' + attrs + '>' : '') + esc(item.title) + (link ? '</a>' : '') + '</p>' +
           '<p class="lp-authors">' + esc(item.description) + '</p>' +
@@ -218,9 +228,9 @@
       }
       const card = item => {
         const link = safeUrl(item.link) || (item.link && item.link.startsWith('/') ? item.link : '');
-        const date = item.date ? new Date(item.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'Date not stated';
+        const date = item.dateLabel || (item.date ? new Date(item.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'Date not stated');
         return '<article class="news-card">' +
-          (item.image ? '<img src="' + esc(item.image) + '" alt="" width="320" height="180" loading="lazy">' : '') +
+          newsImage(item, true) +
           '<div><p class="news-meta">' + esc(item.category) + ' • ' + esc(date) + '</p>' +
           '<h3>' + (link ? '<a href="' + esc(link) + '"' + (/^https?:/.test(link) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' : '') +
           esc(item.title) + (link ? '</a>' : '') + '</h3><p>' + esc(item.description) + '</p>' +
@@ -272,7 +282,7 @@
       const projects = document.createElement('section');
       projects.id = 'funded-projects';
       projects.className = 'home-section funded-section';
-      projects.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Funded Research Projects</p><h2>Project-based research support</h2></div></div><div id="funded-projects-root" class="project-grid"></div>';
+      projects.innerHTML = '<div class="section-heading"><div><h2>Research Grants</h2></div></div><div id="funded-projects-root" class="project-grid"></div>';
       main.appendChild(projects);
       renderProjects(projects.querySelector('#funded-projects-root'), false);
 
@@ -280,15 +290,16 @@
       methods.id = 'methods-technologies';
       methods.className = 'home-section methods-section';
       methods.innerHTML = `
-        <div class="section-heading"><div><p class="eyebrow">Methods &amp; Technologies</p><h2>Our research methods</h2></div></div>
+        <div class="section-heading"><div><h2>Methods &amp; Technologies</h2></div></div>
         <div class="methods-grid">
-          <article><h3>EEG &amp; Event-Related Potentials</h3><p>Investigating the temporal dynamics of cognitive and neural processes through electroencephalography and event-related potential analysis.</p></article>
-          <article><h3>Eye Tracking</h3><p>Measuring gaze behavior and visual exploration to investigate attentional allocation, perceptual dynamics and decision-making.</p></article>
-          <article><h3>Virtual Reality</h3><p>Creating controlled immersive environments to investigate spatial cognition, temporal experience, memory and behavior.</p></article>
-          <article><h3>Psychophysics</h3><p>Employing controlled sensory stimulation and quantitative models to investigate perceptual processes and subjective experience.</p></article>
-          <article><h3>Behavioral Experiments</h3><p>Designing experimental paradigms to examine attention, learning, memory, beliefs, metacognition and decision-making.</p></article>
-          <article><h3>Computational Modeling</h3><p>Applying computational and quantitative approaches to investigate cognitive mechanisms, learning processes and behavioral variability.</p></article>
-        </div>`;
+          <article><img src="/assets/method-eeg.webp" width="600" height="400" alt="" loading="lazy"><h3>EEG &amp; Event-Related Potentials</h3><p>Investigating the temporal dynamics of cognitive and neural processes through electroencephalography and event-related potential analysis.</p></article>
+          <article><img src="/assets/method-eye.webp" width="600" height="400" alt="" loading="lazy"><h3>Eye Tracking</h3><p>Measuring gaze behavior and visual exploration to investigate attentional allocation, perceptual dynamics and decision-making.</p></article>
+          <article><img src="/assets/method-vr.webp" width="600" height="400" alt="" loading="lazy"><h3>Virtual Reality</h3><p>Creating controlled immersive environments to investigate spatial cognition, temporal experience, memory and behavior.</p></article>
+          <article><img src="/assets/method-psychophysics.webp" width="600" height="400" alt="" loading="lazy"><h3>Psychophysics</h3><p>Employing controlled sensory stimulation and quantitative models to investigate perceptual processes and subjective experience.</p></article>
+          <article><img src="/assets/method-behavior.webp" width="600" height="400" alt="" loading="lazy"><h3>Behavioral Experiments</h3><p>Designing experimental paradigms to examine attention, learning, memory, beliefs, metacognition and decision-making.</p></article>
+          <article><img src="/assets/method-modeling.webp" width="600" height="400" alt="" loading="lazy"><h3>Computational Modeling</h3><p>Applying computational and quantitative approaches to investigate cognitive mechanisms, learning processes and behavioral variability.</p></article>
+        </div>
+        <p class="method-note">AI-generated illustrations. The images do not depict Beholder Lab staff or facilities.</p>`;
       main.appendChild(methods);
     }
   }

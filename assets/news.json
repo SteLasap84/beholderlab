@@ -1,5 +1,17 @@
 [
   {
+    "date": "2027-01-25",
+    "dateLabel": "25–29 January 2027",
+    "category": "Conferences",
+    "title": "Beholder Lab at EWCN 2027",
+    "description": "The Beholder Lab team will present two posters at the 45th European Workshop on Cognitive Neuropsychology in Bressanone (Brixen), Italy. One of the two studies has also been selected for an oral presentation.",
+    "link": "https://sites.google.com/view/ewcn/home",
+    "linkText": "Workshop programme",
+    "image": "/assets/ewcn-2027.webp",
+    "imageAlt": "EWCN 2027 workshop poster",
+    "poster": "/assets/Brixen27poster.png"
+  },
+  {
     "date": "2026-11-20",
     "category": "Conferences",
     "title": "The Beholder Lab team invited to Credition",
