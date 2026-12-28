@@ -21,6 +21,19 @@
     "image": "/assets/credition.png"
   },
   {
+    "date": null,
+    "category": "Lab News",
+    "title": "Martin Motylicki joins the lab as a PhD student",
+    "description": "Martin Motylicki won the competitive selection for the PhD programme in Behavioural Neuroscience and officially joined Beholder Lab.",
+    "link": "/people.html",
+    "linkText": "Meet the team",
+    "image": "/assets/Martin.jpg",
+    "imageAlt": "Martin Motylicki, PhD student",
+    "homepagePinned": true,
+    "dateLabel": "2026",
+    "archiveAfterDate": "2026-11-20"
+  },
+  {
     "date": "2026-05-05",
     "category": "Media Coverage",
     "title": "Beholder Lab appears on Di Buon Mattino",
@@ -46,16 +59,5 @@
     "link": "/media.html",
     "linkText": "View press coverage",
     "image": "/assets/Press.png"
-  },
-  {
-    "date": null,
-    "category": "Lab News",
-    "title": "Martin Motylicki joins the lab as a PhD student",
-    "description": "Martin Motylicki won the competitive selection for the PhD programme in Behavioural Neuroscience and officially joined Beholder Lab.",
-    "link": "/people.html",
-    "linkText": "Meet the team",
-    "image": "/assets/Martin.jpg",
-    "imageAlt": "Martin Motylicki, PhD student",
-    "homepagePinned": true
   }
 ]
