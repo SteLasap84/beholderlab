@@ -481,6 +481,10 @@ body{
   object-position: top;
 }
 
+.media-card-image-full-poster{
+  object-fit: contain;
+}
+
 .media-card-content{
   padding: 1rem 1.1rem 1.1rem;
   display: flex;

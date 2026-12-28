@@ -113,7 +113,7 @@ Their `id` values are stable Research page anchors and must match links such as
 
 News items are maintained in `assets/news.json`. Add a verified `date` as
 `YYYY-MM-DD`, a category, title, description and optional local image/link.
-The homepage and News Archive use this file as their shared source. The homepage displays up to three lab updates (excluding historical media coverage, which remains in the archive). An undated update can be included after dated items with `"homepagePinned": true`; remove that flag when the announcement is no longer current. Never invent a date just to include an item in the carousel.
+The homepage and News Archive use this file as their shared source. The homepage displays up to three lab updates (excluding historical media coverage, which remains in the archive). An undated update can be included after dated items with `"homepagePinned": true`; remove that flag when the announcement is no longer current. Never invent a date just to include an item in the carousel. For an undated announcement whose relative archive position is confirmed, set `archiveAfterDate` to the date of the dated item it follows in descending order, and use `dateLabel` for the confirmed year (not an invented event date).
 
 Funded projects are maintained in `assets/funded-projects.json`. Publish entries
 only when the title, funder, dates or role and project status have been verified.

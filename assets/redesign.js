@@ -220,8 +220,11 @@
     try {
       const items = await json('/assets/news.json');
       const dated = items.filter(item => item.date).sort((a, b) => b.date.localeCompare(a.date));
-      const undated = items.filter(item => !item.date);
-      const visible = archive ? dated.concat(undated) : dated.slice(0, limit);
+      // An owner-confirmed archive position is not an event date.
+      const archiveKey = item => item.date || item.archiveAfterDate || '';
+      const visible = archive ? items.slice().sort((a, b) =>
+        archiveKey(b).localeCompare(archiveKey(a)) || Number(Boolean(b.date)) - Number(Boolean(a.date))
+      ) : dated.slice(0, limit);
       if (!visible.length) {
         root.innerHTML = '<p class="loading-state">No verified news items are available.</p>';
         return;
@@ -240,7 +243,7 @@
       if (archive) {
         const groups = new Map();
         visible.forEach(item => {
-          const year = item.date ? item.date.slice(0, 4) : 'Earlier items';
+          const year = archiveKey(item).slice(0, 4) || 'Earlier items';
           if (!groups.has(year)) groups.set(year, []);
           groups.get(year).push(item);
         });
