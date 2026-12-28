@@ -338,17 +338,30 @@ test('redesign pages have no horizontal overflow at desktop and mobile widths', 
   await expect.poll(() => page.locator('#featured-publication-root img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('homepage and research redesign use local JSON and resolve research anchors', async ({ page }) => {
+test('homepage remains compact and research content stays on its own page', async ({ page }) => {
   const requests = [];
   await mockThirdParties(page, requests);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/index.html');
+  await page.locator('.cookie-banner [data-action="reject"]').click();
   await expect(page.getByRole('heading', { name: 'How does the human mind construct reality?' })).toBeVisible();
-  await expect(page.locator('#research-overview .research-card')).toHaveCount(4);
+  expect(await page.locator('.hero h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(32);
+  await expect(page.locator('.hero + .cards .card')).toHaveCount(3);
+  await expect(page.locator('#research-overview, #methods-technologies, .team-preview, #funded-projects-preview')).toHaveCount(0);
   await expect(page.locator('#featured-publication-root img')).toHaveAttribute('src', '/assets/featuredPNAS.webp');
-  await expect(page.locator('#latest-news .news-card')).toHaveCount(3);
-  await page.locator('#research-overview a[href="/research.html#beliefs-metacognition"]').click();
-  await expect(page).toHaveURL(/research\.html#beliefs-metacognition$/);
+  await expect(page.locator('#lp-dots button')).toHaveCount(3);
+  const title = await page.locator('#latest-pub-card .lp-title').textContent();
+  await page.locator('#lp-dots button').nth(1).click();
+  await expect(page.locator('#latest-pub-card .lp-title')).not.toHaveText(title);
+  await expect(page.locator('#lp-dots button').nth(1)).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('#latest-news-card .lp-title')).toContainText('Martin Motylicki');
+  await expect(page.locator('#latest-news-card img')).toHaveAttribute('src', '/assets/Martin.jpg');
+  await expect(page.locator('#ln-dots button')).toHaveCount(2);
+  await page.locator('#ln-dots button').nth(1).click();
+  await expect(page.locator('#latest-news-card .lp-title')).toContainText('Credition');
+  await page.goto('/research.html#beliefs-metacognition');
   await expect(page.locator('.research-full .research-card')).toHaveCount(4);
+  await expect(page.locator('#beliefs-metacognition')).toBeVisible();
   await expect(page.locator('#funded-projects-root')).toContainText('No funded project details');
   await expect(page.locator('#methods-technologies')).toBeVisible();
   await page.goto('/news.html');

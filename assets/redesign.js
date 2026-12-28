@@ -5,8 +5,9 @@
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
   );
   const safeUrl = value => {
+    if (typeof value !== 'string' || !value.trim()) return '';
     try {
-      const url = new URL(String(value || ''), location.href);
+      const url = new URL(value, location.href);
       return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password ? url.href : '';
     } catch (_) { return ''; }
   };
@@ -118,21 +119,91 @@
     }
   }
 
+  // Keep the original single-card layout, with manual navigation and accessible pause.
+  function carousel(root, dots, pause, items, render, label) {
+    if (!items.length) { root.textContent = 'No ' + label + ' items available.'; return; }
+    let current = 0, timer = null, hovered = false, focused = false, stopped = false;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    stopped = reduced.matches;
+    const section = root.closest('section');
+    function show(i) {
+      current = i;
+      root.innerHTML = render(items[current]);
+      dots.querySelectorAll('button').forEach((button, index) => {
+        button.classList.toggle('lp-dot-active', index === current);
+        button.setAttribute('aria-current', index === current ? 'true' : 'false');
+      });
+    }
+    function sync() {
+      if (timer !== null) { clearInterval(timer); timer = null; }
+      pause.textContent = stopped ? 'Play' : 'Pause';
+      pause.setAttribute('aria-label', (stopped ? 'Play' : 'Pause') + ' ' + label + ' rotation');
+      if (items.length > 1 && !stopped && !hovered && !focused && !document.hidden) {
+        timer = setInterval(() => show((current + 1) % items.length), 5000);
+      }
+    }
+    dots.replaceChildren();
+    items.forEach((item, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'lp-dot';
+      button.setAttribute('aria-label', 'Show ' + label + ' ' + (index + 1));
+      button.addEventListener('click', () => { show(index); sync(); });
+      dots.appendChild(button);
+    });
+    dots.hidden = pause.hidden = items.length < 2;
+    pause.addEventListener('click', () => { stopped = !stopped; sync(); });
+    section.addEventListener('mouseenter', () => { hovered = true; sync(); });
+    section.addEventListener('mouseleave', () => { hovered = false; sync(); });
+    section.addEventListener('focusin', () => { focused = true; sync(); });
+    section.addEventListener('focusout', event => { if (!section.contains(event.relatedTarget)) { focused = false; sync(); } });
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', event => { stopped = event.matches; sync(); });
+    show(0);
+    sync();
+  }
+
   async function renderLatestPublications(root) {
     try {
       const publications = await json('/assets/publications.json');
       const latest = publications.slice().sort((a, b) => (b.year || 0) - (a.year || 0)).slice(0, 3);
-      root.innerHTML = latest.map(publication => {
+      carousel(root, document.getElementById('lp-dots'), document.getElementById('lp-pause'), latest, publication => {
         const link = safeUrl(publication.link) || doiUrl(publication.doi);
-        return '<article class="publication-preview">' +
-          '<p class="publication-label">' + esc(publication.venue) + ' • ' + esc(publication.year) + '</p>' +
-          '<h3>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' : '') +
-          esc(publication.title) + (link ? '</a>' : '') + '</h3>' +
-          '<p>' + esc(publication.authors) + '</p></article>';
-      }).join('');
+        return '<p class="lp-meta">' + esc(publication.year) + '</p>' +
+          '<p class="lp-title">' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' : '') +
+          esc(publication.title) + (link ? '</a>' : '') + '</p>' +
+          '<p class="lp-authors">' + esc(publication.authors) + '</p>' +
+          '<p class="lp-venue">' + esc(publication.venue) + '</p>' +
+          '<a href="/publications.html" class="lp-link">See all publications →</a>';
+      }, 'publication');
     } catch (_) {
-      root.innerHTML = '<p class="loading-state">Latest publications could not be loaded.</p>';
+      root.innerHTML = '<p class="lp-loading">Latest publications could not be loaded.</p><a href="/publications.html" class="lp-link">See all publications →</a>';
     }
+  }
+
+  async function renderHomeNews(root) {
+    try {
+      const items = await json('/assets/news.json');
+      // Keep old media coverage in the archive; show genuine lab updates here.
+      // An undated update may be explicitly pinned by the owner without inventing a date.
+      const current = items.filter(item => item.category !== 'Media Coverage' && (item.date || item.homepagePinned))
+        .sort((a, b) => Number(Boolean(b.homepagePinned)) - Number(Boolean(a.homepagePinned)) || String(b.date || '').localeCompare(String(a.date || '')))
+        .slice(0, 3);
+      carousel(root, document.getElementById('ln-dots'), document.getElementById('ln-pause'), current, item => {
+        const link = safeUrl(item.link);
+        const date = item.date ? new Date(item.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+        const image = typeof item.image === 'string' && item.image.startsWith('/assets/') && !item.image.includes('..') ? item.image : '';
+        const external = link && new URL(link).origin !== location.origin;
+        const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return '<div class="home-news-item' + (image ? ' with-image' : '') + '">' +
+          (image ? '<img class="home-news-image" src="' + esc(image) + '" alt="' + esc(item.imageAlt || '') + '">' : '') +
+          '<div><p class="lp-meta">' + esc(item.category) + (date ? ' • ' + esc(date) : '') + '</p>' +
+          '<p class="lp-title">' + (link ? '<a href="' + esc(link) + '"' + attrs + '>' : '') + esc(item.title) + (link ? '</a>' : '') + '</p>' +
+          '<p class="lp-authors">' + esc(item.description) + '</p>' +
+          (link ? '<a href="' + esc(link) + '" class="lp-link"' + attrs + '>' + esc(item.linkText || 'Read more') + ' →</a>' : '') +
+          '</div></div>';
+      }, 'news item');
+    } catch (_) { root.textContent = 'Latest news could not be loaded.'; }
   }
 
   async function renderNews(root, limit, archive) {
@@ -177,79 +248,12 @@
 
   const path = location.pathname;
   if (path === '/' || path.endsWith('/index.html')) {
-    document.querySelectorAll('.latest-pub').forEach(section => section.hidden = true);
-    document.querySelectorAll('main > .cards').forEach(section => section.hidden = true);
-    const hero = document.querySelector('.hero');
-    const heroTitle = hero?.querySelector('h1') || hero?.querySelector('.hero-inner');
-    if (heroTitle && !hero.querySelector('h1')) {
-      const h1 = document.createElement('h1');
-      h1.textContent = 'How does the human mind construct reality?';
-      hero.querySelector('.hero-inner').insertBefore(h1, hero.querySelector('.hero-inner').querySelector('p'));
-    }
-    if (hero) {
-      const supporting = hero.querySelector('.hero-inner > p');
-      if (supporting) supporting.textContent = 'Exploring the cognitive and neural mechanisms underlying perception, beliefs, learning, time and decision-making.';
-      const actions = hero.querySelector('.hero-inner');
-      if (actions && !actions.querySelector('.hero-affiliation')) {
-        const affiliation = document.createElement('p');
-        affiliation.className = 'hero-affiliation';
-        affiliation.textContent = 'Independent academic website • Department of Psychology, Sapienza University of Rome';
-        const existingAction = actions.querySelector('.btn');
-        actions.insertBefore(affiliation, existingAction);
-      }
-      const existingButton = hero.querySelector('.btn');
-      if (existingButton) existingButton.textContent = 'Explore our research';
-    }
-    const container = document.querySelector('main.container');
-    if (container) {
-      const firstHidden = container.querySelector('.latest-pub');
-      const researchSection = document.createElement('section');
-      researchSection.className = 'home-section';
-      researchSection.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Research areas</p><h2>How we study constructed experience</h2></div><a class="text-link" href="/research.html">Explore the full research program →</a></div><div id="research-overview" class="research-grid"></div>';
-      container.insertBefore(researchSection, firstHidden || container.querySelector('.cards'));
-      renderResearchAreas(researchSection.querySelector('#research-overview'), true);
-
-      const featured = document.createElement('section');
-      featured.className = 'home-section';
-      featured.innerHTML = '<div id="featured-publication-root"></div>';
-      container.insertBefore(featured, firstHidden || container.querySelector('.cards'));
-      renderFeatured(featured.querySelector('#featured-publication-root'));
-
-      const latestPub = container.querySelector('.latest-pub');
-      if (latestPub) {
-        latestPub.hidden = false;
-        latestPub.className = 'home-section';
-        latestPub.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Scientific output</p><h2>Latest publications</h2></div><a class="text-link" href="/publications.html">View all publications →</a></div><div id="latest-publications" class="latest-publications"></div>';
-        renderLatestPublications(latestPub.querySelector('#latest-publications'));
-      }
-      const latestNews = Array.from(container.querySelectorAll('.latest-pub')).find(section => section.querySelector('#latest-news-card')) ||
-        Array.from(container.querySelectorAll('.latest-pub')).find(section => section.textContent.includes('Latest News'));
-      if (latestNews) {
-        latestNews.hidden = false;
-        latestNews.className = 'home-section';
-        latestNews.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Lab updates</p><h2>Latest news</h2></div><a class="text-link" href="/news.html">View all news →</a></div><div id="latest-news" class="news-preview"></div>';
-        renderNews(latestNews.querySelector('#latest-news'), 3, false);
-      }
-      const projects = document.createElement('section');
-      projects.id = 'funded-projects-preview';
-      projects.className = 'home-section';
-      projects.hidden = true;
-      projects.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Funded research</p><h2>Ongoing funded projects</h2></div><a class="text-link" href="/research.html#funded-projects">See funded projects →</a></div><div id="funded-projects-preview-root" class="project-grid"></div>';
-      container.appendChild(projects);
-      renderProjects(projects.querySelector('#funded-projects-preview-root'), true);
-
-      const methods = document.createElement('section');
-      methods.className = 'home-section';
-      methods.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Methods &amp; technologies</p><h2>From controlled behavior to neural dynamics</h2></div><a class="text-link" href="/research.html#methods-technologies">View all methods →</a></div>' +
-        '<div class="methods-preview"><span>EEG &amp; ERPs</span><span>Eye tracking</span><span>Virtual reality</span><span>Psychophysics</span><span>Behavioral experiments</span><span>Computational modeling</span></div>';
-      container.appendChild(methods);
-
-      const team = document.createElement('section');
-      team.className = 'team-preview home-section';
-      team.innerHTML = '<div><p class="eyebrow">People</p><h2>An interdisciplinary research team</h2><p>Meet the researchers, doctoral students and collaborators investigating the mechanisms of mind and behavior.</p><a class="btn btn-secondary" href="/people.html">Meet the team</a></div>' +
-        '<img src="/assets/SteLasapPict.png" alt="Members of the Beholder Lab research team" width="800" height="532" loading="lazy">';
-      container.appendChild(team);
-    }
+    const featured = document.getElementById('featured-publication-root');
+    if (featured) renderFeatured(featured);
+    const latest = document.getElementById('latest-pub-card');
+    if (latest) renderLatestPublications(latest);
+    const news = document.getElementById('latest-news-card');
+    if (news) renderHomeNews(news);
   }
 
   if (path.endsWith('/research.html')) {
