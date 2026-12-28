@@ -354,19 +354,38 @@ test('homepage remains compact and research content stays on its own page', asyn
   await page.locator('#lp-dots button').nth(1).click();
   await expect(page.locator('#latest-pub-card .lp-title')).not.toHaveText(title);
   await expect(page.locator('#lp-dots button').nth(1)).toHaveAttribute('aria-current', 'true');
-  await expect(page.locator('#latest-news-card .lp-title')).toContainText('Martin Motylicki');
-  await expect(page.locator('#latest-news-card img')).toHaveAttribute('src', '/assets/Martin.jpg');
-  await expect(page.locator('#ln-dots button')).toHaveCount(2);
-  await page.locator('#ln-dots button').nth(1).click();
-  await expect(page.locator('#latest-news-card .lp-title')).toContainText('Credition');
+  await expect(page.locator('.hero a')).toHaveCount(1);
+  await expect(page.locator('.hero a')).toHaveAttribute('href', '/research.html');
+  await expect(page.locator('.hero-affiliation')).toHaveCount(0);
+  await expect(page.locator('.cards h2 svg')).toHaveCount(3);
+  await expect(page.locator('.cards + section #latest-news-card')).toHaveCount(1);
+  await expect(page.locator('.cards + section + section #featured-publication-root')).toHaveCount(1);
+  const news = require('../../assets/news.json');
+  const updates = news.filter(item => item.category !== 'Media Coverage' && (item.date || item.homepagePinned))
+    .sort((a,b) => (b.date || '').localeCompare(a.date || '')).slice(0, 3);
+  await expect(page.locator('#ln-dots button')).toHaveCount(updates.length);
+  for (const [i, item] of updates.entries()) {
+    await page.locator('#ln-dots button').nth(i).click();
+    await expect(page.locator('#latest-news-card .lp-title')).toHaveText(item.title);
+    if (item.image) await expect(page.locator('#latest-news-card img')).toHaveAttribute('src', item.image);
+    if (item.poster) await expect(page.locator('#latest-news-card .news-poster')).toHaveAttribute('href', item.poster);
+  }
+  const height = selector => page.locator(selector).evaluate(el => el.getBoundingClientRect().height);
+  expect(await height('#latest-news-card')).toBeGreaterThan(await height('#latest-pub-card'));
+  expect(await height('#latest-news-card')).toBeLessThan(await height('.featured-publication-grid'));
   await page.goto('/research.html#beliefs-metacognition');
   await expect(page.locator('.research-full .research-card')).toHaveCount(4);
   await expect(page.locator('#beliefs-metacognition')).toBeVisible();
-  await expect(page.locator('#funded-projects-root')).toContainText('No funded project details');
+  await expect(page.locator('#funded-projects-root')).toContainText('Bial Foundation');
   await expect(page.locator('#methods-technologies')).toBeVisible();
+  await expect(page.locator('.methods-grid img')).toHaveCount(6);
+  for (const img of await page.locator('.methods-grid img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+  }
   await page.goto('/news.html');
-  await expect(page.locator('.news-year')).toHaveCount(2);
-  await expect(page.locator('#news-archive .news-card')).toHaveCount(5);
+  await expect(page.locator('.news-year')).toHaveCount(new Set(news.map(item => item.date?.slice(0,4) || 'Earlier items')).size);
+  await expect(page.locator('#news-archive .news-card')).toHaveCount(news.length);
   expect(requests).toEqual([]);
 });
 

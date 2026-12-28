@@ -113,7 +113,7 @@ Their `id` values are stable Research page anchors and must match links such as
 
 News items are maintained in `assets/news.json`. Add a verified `date` as
 `YYYY-MM-DD`, a category, title, description and optional local image/link.
-The homepage and News Archive use this file as their shared source. The homepage displays up to three lab updates (excluding historical media coverage, which remains in the archive). An undated update can be pinned explicitly with `"homepagePinned": true`; remove that flag when the announcement is no longer a priority. Never invent a date just to include an item in the carousel.
+The homepage and News Archive use this file as their shared source. The homepage displays up to three lab updates (excluding historical media coverage, which remains in the archive). An undated update can be included after dated items with `"homepagePinned": true`; remove that flag when the announcement is no longer current. Never invent a date just to include an item in the carousel.
 
 Funded projects are maintained in `assets/funded-projects.json`. Publish entries
 only when the title, funder, dates or role and project status have been verified.
@@ -124,3 +124,7 @@ The featured PNAS publication is configured in
 publication synchronization workflow, which updates `assets/publications.json`.
 Keep the PNAS DOI stable and do not add a PDF unless a verified, lawfully
 available local or publisher PDF exists.
+
+
+Use dateLabel for multi-day conference dates and poster for a local full-size poster linked from the news thumbnail.
+Replace the six temporary method-*.webp illustrations with authorized 3:2 photographs and update the illustration note in assets/redesign.js when appropriate.

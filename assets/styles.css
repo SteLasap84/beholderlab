@@ -1019,7 +1019,24 @@ body{
 .lp-pause:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .lp-dot{ position:relative; }
 .lp-dot::before{content:"";position:absolute;inset:-6px;}
-#latest-pub-card,#latest-news-card{ min-height:10.5rem; }
+#latest-pub-card{ min-height:12.5rem; }
+#latest-news-card{ min-height:14.5rem; display:grid; align-items:center; }
+.hero + .cards h2{ display:flex; align-items:center; gap:.6rem; }
+.hero + .cards svg{ color:var(--accent); flex:none; }
+.hero + .cards article{ display:flex; flex-direction:column; }
+.hero + .cards .card-link{ margin-top:auto; align-self:flex-start; }
+.news-poster{ display:block; }
+.news-poster img.home-news-image,.news-card .news-poster img{ object-fit:contain; object-position:center; display:block; }
+.news-card .news-poster img{ height:15rem; background:#10141e; }
+.news-card img.archive-image:not(.news-poster img){ height:auto; }
+.project-grid .project-card:only-child{ grid-column:1/-1; }
+.project-card :first-child{margin-top:0;}
+.project-card :last-child{margin-bottom:0;}
+.methods-grid article{ overflow:hidden; padding:0; }
+.methods-grid article img{ display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
+.methods-grid article h3{ margin:1rem 1rem .5rem; line-height:1.3; }
+.methods-grid article p{ margin:.5rem 1rem 1rem; }
+.method-note{ color:var(--muted); font-size:.85rem; }
 .home-news-item.with-image{ display:grid; grid-template-columns: minmax(100px,160px) minmax(0,1fr); align-items:center; gap:1.2rem; }
-.home-news-image{ width:100%; height:145px; object-fit:cover; object-position:center 25%; border-radius:.65rem; }
-@media (max-width:560px){ .home-news-item.with-image{ grid-template-columns:1fr; gap:.75rem; } .home-news-image{ width: min(100%,180px); height:145px; } .hero{padding:2rem 0 1.6rem;} }
+.home-news-image{ width:100%; height:180px; object-fit:cover; object-position:center 25%; border-radius:.65rem; }
+@media (max-width:560px){ .home-news-item.with-image{ grid-template-columns:1fr; gap:.75rem; } .home-news-image{ width: min(100%,180px); height:145px; margin:auto; display:block; } .hero{padding:2rem 0 1.6rem;} }
