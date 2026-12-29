@@ -54,6 +54,12 @@
       <input type="search" id="pub-search" placeholder="Search by title or author…" aria-label="Search publications by title or author" class="pub-search-input">
     </div>
     <div class="filter-row">
+      <label class="group-label" for="area-filter">Research area:</label>
+      <select id="area-filter" class="pub-search-input" style="max-width:100%; min-width:0; width:min(100%,36rem)">
+        <option value="">All research areas</option>
+      </select>
+    </div>
+    <div class="filter-row">
       <span class="group-label">Year:</span>
       <div id="year-filter" class="year-filter" role="group" aria-label="Year"></div>
     </div>
@@ -153,11 +159,23 @@
     return "Miscellaneous";
   }
 
+  // Research-area classification supplements the existing project tags.
+  // The shared Research configuration keeps new publications classifiable after each sync.
+  const researchAreasPromise = fetch('/assets/research-areas.json')
+    .then(r => r.ok ? r.json() : [])
+    .then(areas => Array.isArray(areas) ? areas.filter(area => area.publicationFilter).map(area => ({
+      id: area.id,
+      title: area.title,
+      projects: area.publicationFilter.projectTags || [],
+      pattern: area.publicationFilter.titlePattern ? new RegExp(area.publicationFilter.titlePattern, 'i') : null
+    })) : [])
+    .catch(() => []);
+
   // ---- Render ----
-  fetch(jsonUrl).then(r=>{
+  Promise.all([fetch(jsonUrl).then(r=>{
     if(!r.ok) throw new Error('HTTP '+r.status+' for '+jsonUrl);
     return r.json();
-  }).then(list=>{
+  }), researchAreasPromise]).then(([list, researchAreas])=>{
     // normalizza + integra campi
     list.forEach(p=>{
       // usa year del JSON (già presente)
@@ -174,6 +192,10 @@
 
       p._tech = tech.filter(t => TECH.includes(t));
       p._project = project.filter(pr => PROJ.includes(pr));
+      p._areas = researchAreas.filter(area =>
+        area.projects.some(tag => p._project.includes(tag)) ||
+        (area.pattern && area.pattern.test(p.title || ''))
+      ).map(area => area.id);
     });
 
     // costruisci lista
@@ -186,6 +208,7 @@
       li.dataset.year = p.year || '';
       li.dataset.tech = (p._tech||[]).join('|');
       li.dataset.project = (p._project||[]).join('|');
+      li.dataset.area = p._areas.join('|');
 
       const title = escapeHTML(p.title);
       const authors = escapeHTML(p.authors);
@@ -219,7 +242,7 @@
     });
 
     root.replaceWith(ul);
-    initFilters(list);
+    initFilters(list, researchAreas);
   }).catch(err=>{
     console.error(err);
     const message = document.createElement('p');
@@ -228,7 +251,7 @@
   });
 
   // ---- Filtri ----
-  function initFilters(list){
+  function initFilters(list, researchAreas){
     const items = Array.from(document.querySelectorAll('.publist .pub'));
     const yearHost = document.getElementById('year-filter');
     const techHost = document.getElementById('tech-filter');
@@ -236,6 +259,9 @@
     const clearBtn = document.getElementById('clear-filters');
     const countEl = document.getElementById('pub-count');
     const searchEl = document.getElementById('pub-search');
+    const areaSelect = document.getElementById('area-filter');
+    researchAreas.forEach(area => areaSelect.add(new Option(area.title, area.id)));
+    areaSelect.disabled = !researchAreas.length;
 
     // Years
     const years = Array.from(new Set(list.map(p=>p.year).filter(Boolean))).sort((a,b)=>b-a);
@@ -254,6 +280,7 @@
     const activeProj = new Set();
 
     // Interazioni
+    areaSelect.addEventListener('change', apply);
     yearHost.addEventListener('click', e=>{
       const b=e.target.closest('button.chip'); if(!b) return;
       yearHost.querySelectorAll('.chip').forEach(x=>x.classList.remove('is-active'));
@@ -277,6 +304,7 @@
     });
     clearBtn.addEventListener('click', ()=>{
       activeYear=null; activeTech.clear(); activeProj.clear();
+      areaSelect.value='';
       if(searchEl) searchEl.value='';
       yearHost.querySelectorAll('.chip').forEach((b,i)=>b.classList.toggle('is-active', i===0));
       techHost.querySelectorAll('.tag-btn').forEach(b=>b.classList.remove('is-active'));
@@ -287,15 +315,17 @@
     if(searchEl) searchEl.addEventListener('input', apply);
 
     function apply(){
+      const areaOn = !!areaSelect.value;
       const yearOn = !!activeYear;
       const techOn = activeTech.size>0;
       const projOn = activeProj.size>0;
       const searchVal = searchEl ? searchEl.value.trim().toLowerCase() : '';
       const searchOn = searchVal.length > 0;
-      clearBtn.hidden = !(yearOn||techOn||projOn||searchOn);
+      clearBtn.hidden = !(areaOn||yearOn||techOn||projOn||searchOn);
 
       let shown=0;
       items.forEach(li=>{
+        const okArea = !areaOn || (li.dataset.area||'').split('|').includes(areaSelect.value);
         const okYear = !yearOn || String(li.dataset.year)===String(activeYear);
         const liTech = (li.dataset.tech||'').split('|').filter(Boolean);
         const liProj = (li.dataset.project||'').split('|').filter(Boolean);
@@ -307,7 +337,7 @@
           const titleText = li.querySelector('.title')?.textContent || '';
           okSearch = (authorsText+' '+titleText).toLowerCase().includes(searchVal);
         }
-        const show = okYear && okTech && okProj && okSearch;
+        const show = okArea && okYear && okTech && okProj && okSearch;
         li.hidden = !show;
         if (show) shown++;
       });
@@ -315,6 +345,7 @@
 
       // URL condivisibile
       const params = new URLSearchParams(window.location.search);
+      if(areaOn) params.set('area', areaSelect.value); else params.delete('area');
       if(yearOn) params.set('year', activeYear); else params.delete('year');
       if(techOn) params.set('tech', Array.from(activeTech).join('|')); else params.delete('tech');
       if(projOn) params.set('proj', Array.from(activeProj).join('|')); else params.delete('proj');
@@ -323,6 +354,8 @@
 
     // Init da URL
     const params = new URLSearchParams(window.location.search);
+    const qa = params.get('area');
+    if (researchAreas.some(area => area.id === qa)) areaSelect.value = qa;
     const qy = params.get('year'); if(qy){ activeYear=qy; yearHost.querySelectorAll('.chip').forEach(b=>b.classList.toggle('is-active', b.dataset.year===qy)); }
     const qt = (params.get('tech')||'').split('|').filter(Boolean);
     const qp = (params.get('proj')||'').split('|').filter(Boolean);
