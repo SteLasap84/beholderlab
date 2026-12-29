@@ -186,7 +186,8 @@
     if (!local(item.image)) return '';
     const poster = local(item.poster);
     const image = '<img class="' + (archive ? 'archive-image' : 'home-news-image') +
-      '" src="' + esc(item.image) + '" alt="' + esc(item.imageAlt || '') + '" loading="lazy">';
+      '" src="' + esc(item.image) + '" alt="' + esc(item.imageAlt || '') + '" loading="lazy"' +
+      (item.imageFit === 'contain' ? ' style="object-fit:contain;object-position:center;background:#fff"' : '') + '>';
     return poster ? '<a class="news-poster" href="' + esc(item.poster) +
       '" aria-label="View full workshop poster" target="_blank" rel="noopener noreferrer">' + image + '</a>' : image;
   }

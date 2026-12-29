@@ -387,9 +387,15 @@ test('homepage remains compact and research content stays on its own page', asyn
   await expect(page.locator('.news-year')).toHaveCount(new Set(news.map(item => (item.date || item.archiveAfterDate)?.slice(0,4) || 'Earlier items')).size);
   await expect(page.locator('#news-archive .news-card')).toHaveCount(news.length);
   const news2026 = page.locator('.news-year[aria-labelledby="news-2026"] .news-card');
-  await expect(news2026.nth(0).locator('h3')).toContainText('Credition');
-  await expect(news2026.nth(1).locator('h3')).toContainText('Martin Motylicki');
-  await expect(news2026.nth(1).locator('.news-meta')).toHaveText('Lab News • 2026');
+  await expect(news2026.nth(0).locator('h3')).toContainText('selected for BIAL Foundation funding');
+  const bialLogo = news2026.nth(0).locator('img');
+  await expect(bialLogo).toHaveAttribute('src', '/assets/bial-foundation.png');
+  await expect(bialLogo).toHaveCSS('object-fit', 'contain');
+  await expect.poll(() => bialLogo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(news2026.nth(0).locator('.card-link')).toHaveAttribute('href', '/research.html#funded-projects');
+  await expect(news2026.nth(1).locator('h3')).toContainText('Credition');
+  await expect(news2026.nth(2).locator('h3')).toContainText('Martin Motylicki');
+  await expect(news2026.nth(2).locator('.news-meta')).toHaveText('Lab News • 2026');
   await page.goto('/media.html');
   const meeting = page.locator('.media-section').first().locator('.media-card').first();
   await expect(meeting.locator('h3')).toHaveText('European Workshop on Cognitive Neuropsychology 2027');

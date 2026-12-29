@@ -13,6 +13,17 @@
     "poster": "/assets/Brixen27poster.png"
   },
   {
+    "date": "2026-12-04",
+    "category": "Research Grants",
+    "title": "Beholder Lab project selected for BIAL Foundation funding",
+    "description": "The project “Psychophysiological Signatures of Egocentric and Allocentric Belief Revision along the Perceptual-to-Moral Continuum” has been selected for funding under the BIAL Foundation Grant Programme 2026/2027. Post-award procedures are in progress.",
+    "link": "/research.html#funded-projects",
+    "linkText": "Discover the research project",
+    "image": "/assets/bial-foundation.png",
+    "imageAlt": "BIAL Foundation logo",
+    "imageFit": "contain"
+  },
+  {
     "date": "2026-11-20",
     "category": "Conferences",
     "title": "The Beholder Lab team invited to Credition",
