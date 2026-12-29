@@ -39,7 +39,7 @@
             <p>${esc(compact ? area.description.split('. ').slice(0, 2).join('. ') + '.' : area.description)}</p>
             ${compact ? '' : '<ul class="research-tags" aria-label="Research keywords">' +
               area.keywords.map(keyword => '<li>' + esc(keyword) + '</li>').join('') + '</ul>'}
-            <a class="card-link" href="/research.html#${esc(area.id)}">${compact ? 'Explore this area' : 'View publications'} →</a>
+            <a class="card-link" href="${compact ? '/research.html#' + esc(area.id) : '/publications.html?area=' + encodeURIComponent(area.id)}">${compact ? 'Explore this area' : 'View publications'} →</a>
           </div>
         </article>
       `).join('');

@@ -3,32 +3,76 @@
     "id": "beliefs-metacognition",
     "title": "Beliefs, Perspectives and Metacognition",
     "description": "Our research investigates the cognitive and neural mechanisms underlying belief formation and revision. We explore how perceptual evidence, prior knowledge, subjective confidence and egocentric or allocentric perspectives shape beliefs across perceptual and moral domains.",
-    "keywords": ["Belief formation and updating", "Egocentric and allocentric perspectives", "Metacognition", "Subjective confidence", "Perceptual and moral judgments"],
+    "keywords": [
+      "Belief formation and updating",
+      "Egocentric and allocentric perspectives",
+      "Metacognition",
+      "Subjective confidence",
+      "Perceptual and moral judgments"
+    ],
     "image": "/assets/research-beliefs.webp",
-    "alt": "Abstract neural illustration representing belief formation and metacognition"
+    "alt": "Abstract neural illustration representing belief formation and metacognition",
+    "publicationFilter": {
+      "projectTags": [
+        "Belief"
+      ],
+      "titlePattern": "\\b(?:beliefs?|metacogniti\\w*|confidence updating|subjective confidence|moral (?:judg[e]?ments?|cognition)|perspective[ -]taking|changes? of mind)\\b"
+    }
   },
   {
     "id": "credibility-learning",
     "title": "Information Credibility and Adaptive Learning",
     "description": "We investigate how individuals evaluate the credibility of information and adapt their judgments through experience and feedback. Our research focuses on misinformation, the attribution of information to human or artificial sources, and the role of reinforcement learning and metacognitive processes in shaping trust and decision-making.",
-    "keywords": ["Misinformation and fake news", "Artificial intelligence attribution", "Information credibility", "Reinforcement learning", "Trust and decision-making"],
+    "keywords": [
+      "Misinformation and fake news",
+      "Artificial intelligence attribution",
+      "Information credibility",
+      "Reinforcement learning",
+      "Trust and decision-making"
+    ],
     "image": "/assets/research-credibility.webp",
-    "alt": "Abstract illustration representing information credibility and learning"
+    "alt": "Abstract illustration representing information credibility and learning",
+    "publicationFilter": {
+      "projectTags": [],
+      "titlePattern": "\\b(?:fake news|misinformation|disinformation|credibility|news veracity|fact[ -]checking|reinforcement(?:[ -]+meta)?[ -]+learning|information demand|source attribution|information trust|trust in|artificial intelligence)\\b"
+    }
   },
   {
     "id": "temporal-cognition",
     "title": "Temporal Cognition and Mental Time Travel",
     "description": "We explore how the human mind perceives, represents and experiences time, from moment-to-moment temporal processing to the reconstruction of the past and the anticipation of the future. Our research investigates the relationship between temporal cognition, spatial representations, autobiographical memory and conscious experience, including the influence of meditation on subjective time.",
-    "keywords": ["Time perception", "Mental timelines", "Mental time travel", "Autobiographical memory", "Meditation and subjective time"],
+    "keywords": [
+      "Time perception",
+      "Mental timelines",
+      "Mental time travel",
+      "Autobiographical memory",
+      "Meditation and subjective time"
+    ],
     "image": "/assets/research-time.webp",
-    "alt": "Abstract illustration representing temporal cognition"
+    "alt": "Abstract illustration representing temporal cognition",
+    "publicationFilter": {
+      "projectTags": [],
+      "titlePattern": "\\b(?:mental time|stearc|time perception|time gets spatial|heuristic of (?:elapsing )?time|learning about time|subjective time|numerosity biases time|time (?:estimation|production|reproduction|travel|representation|processing)|temporal (?:cognition|judg[e]?ments?|bisection|processing|estimation|perception|reproduction)|duration (?:judg[e]?ments?|perception|estimation|discrimination|reproduction)|autobiographical memor(?:y|ies))\\b"
+    }
   },
   {
     "id": "individual-differences",
     "title": "Individual Differences in Attention and Decision-Making",
     "description": "We investigate how individual differences shape attentional, perceptual and decision-making processes. Our research examines the contribution of temperament, personality traits and gender-related differences to cognitive functioning, with a particular focus on the neural and behavioral mechanisms underlying attentional control and adaptive behavior.",
-    "keywords": ["Individual differences", "Temperament", "Gender-related differences", "Attentional networks", "Decision-making"],
+    "keywords": [
+      "Individual differences",
+      "Temperament",
+      "Gender-related differences",
+      "Attentional networks",
+      "Decision-making"
+    ],
     "image": "/assets/research-differences.webp",
-    "alt": "Abstract illustration representing individual differences in attention"
+    "alt": "Abstract illustration representing individual differences in attention",
+    "publicationFilter": {
+      "projectTags": [
+        "Attention"
+      ],
+      "titlePattern": "\\b(?:individual differences|interindividual|inter-individual|temperament|personality|neuroticism|gender[- ]related differences|gender differences|sex differences|attentional networks?|attentional control|attention network test|directional counting habits|finger counting style|learning style)\\b"
+    }
   }
 ]
