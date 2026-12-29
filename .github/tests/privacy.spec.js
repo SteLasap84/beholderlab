@@ -392,7 +392,7 @@ test('homepage remains compact and research content stays on its own page', asyn
   await expect(bialLogo).toHaveAttribute('src', '/assets/bial-foundation.png');
   await expect(bialLogo).toHaveCSS('object-fit', 'contain');
   await expect.poll(() => bialLogo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
-  await expect(news2026.nth(0).locator('.card-link')).toHaveAttribute('href', '/research.html#funded-projects');
+  await expect(news2026.nth(0).locator('.card-link')).toHaveAttribute('href', origin + '/research.html#funded-projects');
   await expect(news2026.nth(1).locator('h3')).toContainText('Credition');
   await expect(news2026.nth(2).locator('h3')).toContainText('Martin Motylicki');
   await expect(news2026.nth(2).locator('.news-meta')).toHaveText('Lab News • 2026');
