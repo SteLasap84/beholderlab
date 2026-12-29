@@ -237,6 +237,7 @@
           '<div><p class="news-meta">' + esc(item.category) + ' • ' + esc(date) + '</p>' +
           '<h3>' + (link ? '<a href="' + esc(link) + '"' + (/^https?:/.test(link) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' : '') +
           esc(item.title) + (link ? '</a>' : '') + '</h3><p>' + esc(item.description) + '</p>' +
+          (item.oralPresentation ? '<p>Oral presentation: <em>' + esc(item.oralPresentation) + '</em></p>' : '') +
           (link ? '<a class="card-link" href="' + esc(link) + '"' + (/^https?:/.test(link) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(item.linkText || 'Read more') + ' →</a>' : '') +
           '</div></article>';
       };
