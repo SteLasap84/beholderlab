@@ -423,3 +423,34 @@ test('publication JSON is rendered as text and unsafe links are discarded', asyn
   expect(await page.locator('.publist .pdf').count()).toBe(0);
   expect(requests).toEqual([]);
 });
+
+test('research cards link to distinct preselected publication areas and clear works', async ({ page }) => {
+  await mockThirdParties(page, []);
+  const areas = require('../../assets/research-areas.json');
+  const publications = require('../../assets/publications.json');
+  const representativeTitles = [
+    /Decoding belief dynamics in the brain/,
+    /Pupillary response reflects how subjective prior beliefs shape reinforcement learning with fake news/,
+    /Meditation-Like States of Attention and Time Perception/,
+    /How temperament shapes the network of attention/
+  ];
+  await page.goto('/research.html');
+  await page.locator('.cookie-banner [data-action="reject"]').click();
+  await expect(page.locator('#funded-projects-root')).toContainText('Psychophysiological Signatures of Egocentric and Allocentric Belief Revision');
+  for (const [i, area] of areas.entries()) {
+    await page.goto('/research.html');
+    const link = page.locator('#' + area.id + ' .card-link');
+    await expect(link).toHaveAttribute('href', '/publications.html?area=' + area.id);
+    await link.click();
+    await expect(page.locator('#area-filter')).toHaveValue(area.id);
+    const shown = page.locator('.publist .pub:not([hidden])');
+    await expect(shown.filter({ hasText: representativeTitles[i] })).toHaveCount(1);
+    expect(await shown.count()).toBeLessThan(publications.length);
+    await expect(shown.filter({ hasText: 'fNIRS estimates prefrontal cortex activation following glucose load in youths with obesity' })).toHaveCount(0);
+    await expect(page.locator('#clear-filters')).toBeVisible();
+    await page.locator('#clear-filters').click();
+    await expect(page.locator('#area-filter')).toHaveValue('');
+    await expect(shown).toHaveCount(publications.length);
+    expect(new URL(page.url()).searchParams.has('area')).toBe(false);
+  }
+});
